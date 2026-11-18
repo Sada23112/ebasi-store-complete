@@ -1,8 +1,7 @@
 "use client"
 
-import { Card, CardContent } from "@/components/ui/card"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Star } from "lucide-react"
+import { Star, Quote } from "lucide-react"
+import { SplitText, Eyebrow, Marquee, Reveal } from "@/components/motion/primitives"
 
 const testimonials = [
   {
@@ -34,49 +33,66 @@ const testimonials = [
   },
 ]
 
-export function Testimonials() {
+type T = (typeof testimonials)[number]
+
+function TestimonialCard({ t }: { t: T }) {
   return (
-    <section className="py-20 lg:py-24 bg-muted/50 scroll-mt-24">
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-12">
-          <h2 className="text-4xl font-serif font-bold text-foreground mb-4">What Our Customers Say</h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Join thousands of satisfied customers who love our collection
+    <figure className="group relative mx-3 w-[300px] shrink-0 rounded-[1.75rem] border border-border bg-card p-7 shadow-[0_20px_40px_-24px_oklch(0.3_0.08_30/0.25)] transition-all duration-500 hover:-translate-y-2 hover:border-primary/30 sm:mx-4 sm:w-[420px] sm:p-9">
+      <Quote className="absolute right-7 top-7 h-10 w-10 text-primary/10 transition-colors duration-500 group-hover:text-primary/25" />
+      <div className="flex gap-1">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <Star key={i} className={`h-4 w-4 ${i < t.rating ? "fill-gold text-gold" : "text-border"}`} />
+        ))}
+      </div>
+      <blockquote className="mt-5 font-serif text-lg leading-snug text-foreground sm:text-2xl">“{t.comment}”</blockquote>
+      <figcaption className="mt-7 flex items-center gap-3 border-t border-border pt-5">
+        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-primary to-gold text-sm font-semibold text-white">
+          {t.name
+            .split(" ")
+            .map((n) => n[0])
+            .join("")}
+        </span>
+        <div className="min-w-0">
+          <p className="font-semibold text-foreground">{t.name}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            {t.location} · {t.product}
           </p>
         </div>
+      </figcaption>
+    </figure>
+  )
+}
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {testimonials.map((testimonial) => (
-            <Card key={testimonial.id} className="border-0 shadow-sm">
-              <CardContent className="p-6">
-                <div className="flex items-center gap-1 mb-4">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className={`h-4 w-4 ${i < testimonial.rating ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
-                        }`}
-                    />
-                  ))}
-                </div>
-                <p className="text-muted-foreground mb-6 leading-relaxed">"{testimonial.comment}"</p>
-                <div className="flex items-center gap-3">
-                  <Avatar className="h-10 w-10 border border-primary/20">
-                    <AvatarFallback className="bg-primary/10 text-primary font-semibold text-xs">
-                      {testimonial.name
-                        .split(" ")
-                        .map((n) => n[0])
-                        .join("")}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <p className="font-medium text-foreground">{testimonial.name}</p>
-                    <p className="text-sm text-muted-foreground">{testimonial.location}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+export function Testimonials() {
+  // Repeat so the marquee always overflows the viewport
+  const row = [...testimonials, ...testimonials]
+  return (
+    <section className="relative scroll-mt-24 overflow-hidden bg-secondary/60 py-24 sm:py-32">
+      <div className="mx-auto mb-14 max-w-7xl px-4 text-center sm:mb-20">
+        <Eyebrow className="justify-center">Kind Words</Eyebrow>
+        <SplitText
+          as="h2"
+          text="Loved across Assam & beyond"
+          className="mx-auto mt-5 max-w-3xl font-serif text-4xl font-semibold leading-[1.02] tracking-tight text-foreground sm:text-6xl lg:text-7xl"
+        />
+        <Reveal delay={0.2}>
+          <p className="mx-auto mt-5 max-w-xl text-muted-foreground">
+            Real words from customers who wear our weaves for weddings, Bihu and every day in between.
+          </p>
+        </Reveal>
+      </div>
+
+      <div className="space-y-6 [mask-image:linear-gradient(90deg,transparent,black_10%,black_90%,transparent)]">
+        <Marquee duration={50}>
+          {row.map((t, i) => (
+            <TestimonialCard key={`a${i}`} t={t} />
           ))}
-        </div>
+        </Marquee>
+        <Marquee duration={60} reverse className="hidden md:flex">
+          {[...row].reverse().map((t, i) => (
+            <TestimonialCard key={`b${i}`} t={t} />
+          ))}
+        </Marquee>
       </div>
     </section>
   )

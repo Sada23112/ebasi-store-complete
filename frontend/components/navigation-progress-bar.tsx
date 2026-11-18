@@ -168,7 +168,7 @@ function NavigationProgressBarInner() {
       className="fixed top-0 left-0 right-0 z-[100] h-[2.5px] pointer-events-none overflow-hidden"
     >
       <div
-        className="h-full bg-gradient-to-r from-pink-500 via-primary to-pink-400 transition-all duration-300 ease-out shadow-[0_0_10px_rgba(219,39,119,0.7),0_0_4px_rgba(219,39,119,0.5)]"
+        className="h-full bg-gradient-to-r from-primary via-gold to-primary transition-all duration-300 ease-out shadow-[0_0_10px_rgba(179,38,30,0.6),0_0_4px_rgba(212,160,60,0.5)]"
         style={{
           width: `${progress}%`,
           opacity: isFadingOut ? 0 : 1,

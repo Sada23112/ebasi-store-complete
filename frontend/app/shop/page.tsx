@@ -21,6 +21,8 @@ import { API_BASE_URL } from "@/lib/constants"
 import { api } from "@/lib/api"
 import { useWishlist } from "@/lib/wishlist"
 import { trackSearch } from "@/lib/analytics"
+import { ProductCard } from "@/components/product-card"
+import { SplitText, Eyebrow, Reveal, Marquee } from "@/components/motion/primitives"
 
 const BADGES = [
   { key: "All", label: "All Badges" },
@@ -72,7 +74,7 @@ function FilterSidebar({
   const hasActiveFilters = searchQuery !== "" || selectedCategory !== "All" || selectedBadge !== "All" || showInStockOnly || showOnSaleOnly || priceRange[0] > dbMinPrice || priceRange[1] < dbMaxPrice
 
   return (
-    <div className="bg-card/70 backdrop-blur-md rounded-2xl border border-border/60 p-5 space-y-6 shadow-sm">
+    <div className="bg-card/80 backdrop-blur-md rounded-[1.75rem] border border-border/60 p-6 space-y-6 shadow-[0_20px_40px_-28px_oklch(0.3_0.08_30/0.3)]">
       <div className="flex items-center justify-between border-b pb-3">
         <h2 className="font-serif font-bold text-foreground text-lg flex items-center gap-2">
           <SlidersHorizontal className="h-4 w-4 text-primary" /> Filter Products
@@ -445,14 +447,51 @@ function ShopContent() {
   }
 
   return (
-    <main className="pt-20 pb-16">
+    <main className="pb-16">
       {/* Header */}
-      <section className="py-8 px-4 border-b">
-        <div className="max-w-7xl mx-auto">
-          <h1 className="text-4xl font-serif font-bold text-foreground mb-2">Shop Collection</h1>
-          <p className="text-muted-foreground">Explore our complete collection of Assamese Mekhela Sadors, Sarees, and Ethnic Wear</p>
+      <section className="grain relative isolate overflow-hidden px-4 pb-14 pt-32 sm:pb-20 sm:pt-40">
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+          <div className="animate-aurora absolute -left-32 -top-32 h-[420px] w-[420px] rounded-full bg-primary/15 blur-[110px]" />
+          <div className="animate-aurora absolute -right-32 top-10 h-[380px] w-[380px] rounded-full bg-gold/25 blur-[110px]" style={{ animationDelay: "-7s" }} />
+        </div>
+        <div className="mx-auto flex max-w-7xl flex-col gap-8 md:flex-row md:items-end md:justify-between">
+          <div>
+            <Eyebrow>The Store</Eyebrow>
+            <h1 className="mt-5 font-serif text-5xl font-semibold leading-[0.95] tracking-tight text-foreground sm:text-7xl lg:text-8xl">
+              <SplitText text="Shop the" className="block" />
+              <SplitText text="Collection" delay={0.15} className="block italic" wordClassName="text-shine pr-[0.06em]" />
+            </h1>
+          </div>
+          <Reveal delay={0.3} className="max-w-sm">
+            <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+              Explore our complete collection of Assamese Mekhela Sadors, Sarees and Ethnic Wear — woven by artisans of the Northeast.
+            </p>
+          </Reveal>
         </div>
       </section>
+
+      {categories.length > 1 && (
+        <div className="border-y border-border bg-card/60 py-3">
+          <Marquee duration={45}>
+            {(() => {
+              const real = categories.filter((c: any) => c.slug !== "All")
+              // Repeat short lists so the ticker always spans the viewport
+              const reps = Math.max(1, Math.ceil(8 / real.length))
+              return Array.from({ length: reps }, () => real).flat()
+            })().map((c: any, i: number) => (
+              <button
+                key={`${c.slug || c.id}-${i}`}
+                type="button"
+                onClick={() => handleSetSelectedCategory(c.slug)}
+                className="group mx-2 flex items-center gap-3 rounded-full px-4 py-1.5 font-serif text-xl italic text-foreground/70 transition-colors hover:bg-primary hover:text-primary-foreground sm:text-2xl"
+              >
+                {c.name}
+                <span className="text-sm not-italic text-gold group-hover:text-primary-foreground" aria-hidden>✦</span>
+              </button>
+            ))}
+          </Marquee>
+        </div>
+      )}
 
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="flex gap-8">
@@ -471,7 +510,7 @@ function ShopContent() {
                 {mounted && (
                   <Sheet>
                     <SheetTrigger asChild>
-                      <Button variant="outline" className="lg:hidden bg-transparent active:scale-95 transition-all h-10 min-h-[44px] sm:min-h-0">
+                      <Button variant="outline" className="lg:hidden rounded-full bg-transparent px-5 active:scale-95 transition-all h-10 min-h-[44px] sm:min-h-0">
                         <SlidersHorizontal className="h-4 w-4 mr-2" />
                         Filters
                       </Button>
@@ -487,13 +526,13 @@ function ShopContent() {
                   </Sheet>
                 )}
 
-                <span className="text-xs sm:text-sm text-muted-foreground font-medium">{filteredProducts.length} products found</span>
+                <span className="text-xs sm:text-sm text-muted-foreground font-medium"><span className="font-serif text-lg font-semibold text-foreground sm:text-xl">{filteredProducts.length}</span> pieces</span>
               </div>
 
               <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto">
                 {/* Sort */}
                 <Select value={sortBy} onValueChange={handleSetSortBy}>
-                  <SelectTrigger className="w-full sm:w-52 h-10 transition-all text-xs sm:text-sm">
+                  <SelectTrigger className="w-full sm:w-52 h-10 rounded-full px-4 transition-all text-xs sm:text-sm">
                     <SelectValue placeholder="Sort by" />
                   </SelectTrigger>
                   <SelectContent>
@@ -507,14 +546,14 @@ function ShopContent() {
                 </Select>
 
                 {/* View Toggle */}
-                <div className="flex border rounded-lg overflow-hidden shadow-xs shrink-0" role="group" aria-label="Product display layout">
+                <div className="flex rounded-full border p-0.5 overflow-hidden shrink-0" role="group" aria-label="Product display layout">
                   <Button
                     variant={viewMode === "grid" ? "default" : "ghost"}
                     size="sm"
                     aria-pressed={viewMode === "grid"}
                     aria-label="Switch to grid view"
                     onClick={() => setViewMode("grid")}
-                    className="rounded-r-none transition-all h-10 w-10 px-0 min-h-[40px]"
+                    className="rounded-full transition-all h-9 w-9 px-0 min-h-[36px]"
                   >
                     <Grid3X3 className="h-4 w-4" aria-hidden="true" />
                     <span className="sr-only">Grid View</span>
@@ -525,7 +564,7 @@ function ShopContent() {
                     aria-pressed={viewMode === "list"}
                     aria-label="Switch to list view"
                     onClick={() => setViewMode("list")}
-                    className="rounded-l-none transition-all h-10 w-10 px-0 min-h-[40px]"
+                    className="rounded-full transition-all h-9 w-9 px-0 min-h-[36px]"
                   >
                     <List className="h-4 w-4" aria-hidden="true" />
                     <span className="sr-only">List View</span>
@@ -562,19 +601,42 @@ function ShopContent() {
                   className={cn(
                     "transition-all duration-500 animate-fade-in",
                     viewMode === "grid"
-                      ? "grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6"
+                      ? "grid grid-cols-2 md:grid-cols-3 gap-x-3 gap-y-10 sm:gap-x-6 sm:gap-y-14"
                       : "space-y-4"
                   )}
                 >
-                  {filteredProducts.map((product) => {
+                  {filteredProducts.map((product, idx) => {
                     const saved = isSaved(product.id)
                     const isOutOfStock = product.stock_status === 'out_of_stock'
 
+                    if (viewMode === "grid") {
+                      return (
+                        <ProductCard
+                          key={product.id}
+                          product={product}
+                          index={idx}
+                          saved={saved}
+                          onToggleWishlist={(p) =>
+                            toggle({
+                              id: p.id,
+                              name: p.name,
+                              slug: p.slug,
+                              price: product.price,
+                              compare_price: product.compare_price,
+                              primary_image: product.primary_image,
+                              stock_status: product.stock_status,
+                              category: product.category,
+                            })
+                          }
+                        />
+                      )
+                    }
+
                     return (
-                      <div key={product.id} className="relative group flex flex-col">
+                      <ScrollReveal key={product.id} delay={Math.min(idx, 6) * 60} className="relative group flex flex-col">
                         <Card
                           className={cn(
-                            "overflow-hidden border border-transparent hover:border-primary/20 premium-shadow hover:premium-shadow-hover hover:-translate-y-1 transition-all duration-300 h-full flex flex-col justify-between bg-card/60 backdrop-blur-xs",
+                            "overflow-hidden rounded-[1.5rem] border border-border/60 hover:border-primary/30 hover:shadow-[0_24px_48px_-20px_oklch(0.3_0.08_30/0.3)] hover:-translate-y-1 transition-all duration-500 h-full flex flex-col justify-between bg-card",
                             viewMode === "list" ? "flex-col sm:flex-row sm:items-stretch" : ""
                           )}
                         >
@@ -591,7 +653,7 @@ function ShopContent() {
                                 height={500}
                                 sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                                 className={cn(
-                                  "w-full h-full object-cover",
+                                  "w-full h-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]",
                                   viewMode === "list" ? "rounded-t-2xl sm:rounded-l-2xl sm:rounded-tr-none" : "rounded-t-2xl"
                                 )}
                               />
@@ -657,7 +719,7 @@ function ShopContent() {
                               </div>
 
                               <Link href={`/product/${product.slug || product.id}`} className="block group/title">
-                                <h3 className="font-sans font-semibold text-foreground group-hover/title:text-primary transition-colors line-clamp-2 text-sm sm:text-base leading-snug tracking-tight">
+                                <h3 className="font-serif font-semibold text-foreground group-hover/title:text-primary transition-colors line-clamp-2 text-lg sm:text-2xl leading-snug tracking-tight">
                                   {product.name}
                                 </h3>
                               </Link>
@@ -690,7 +752,7 @@ function ShopContent() {
                                   asChild
                                   size="sm"
                                   className={cn(
-                                    "w-full text-center font-medium transition-all duration-300 active:scale-[0.98]",
+                                    "w-full rounded-full text-center font-medium transition-all duration-300 active:scale-[0.98]",
                                     isOutOfStock ? "bg-amber-600 hover:bg-amber-700 text-white" : ""
                                   )}
                                 >
@@ -702,7 +764,7 @@ function ShopContent() {
                             </div>
                           </CardContent>
                         </Card>
-                      </div>
+                      </ScrollReveal>
                     )
                   })}
                 </div>
@@ -719,12 +781,12 @@ function ShopContent() {
                         setCurrentPage((prev) => Math.max(prev - 1, 1))
                         window.scrollTo({ top: 0, behavior: "smooth" })
                       }}
-                      className="bg-transparent text-foreground hover:bg-muted active:scale-95 transition-all"
+                      className="rounded-full px-5 bg-transparent text-foreground hover:bg-foreground hover:text-background active:scale-95 transition-all"
                     >
                       Previous
                     </Button>
-                    <span className="text-sm text-muted-foreground px-4 font-medium" aria-current="page">
-                      Page {currentPage} of {totalPages}
+                    <span className="px-4 text-sm font-medium text-muted-foreground" aria-current="page">
+                      <span className="font-serif text-2xl text-foreground">{currentPage}</span> / {totalPages}
                     </span>
                     <Button
                       variant="outline"
@@ -735,7 +797,7 @@ function ShopContent() {
                         setCurrentPage((prev) => Math.min(prev + 1, totalPages))
                         window.scrollTo({ top: 0, behavior: "smooth" })
                       }}
-                      className="bg-transparent text-foreground hover:bg-muted active:scale-95 transition-all"
+                      className="rounded-full px-5 bg-transparent text-foreground hover:bg-foreground hover:text-background active:scale-95 transition-all"
                     >
                       Next
                     </Button>

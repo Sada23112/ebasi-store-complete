@@ -69,7 +69,7 @@ export default function ContactPage() {
     <div className="min-h-screen bg-background">
       <main className="pt-20">
         {/* Hero Section */}
-        <section className="py-16 px-4 bg-gradient-to-r from-pink-50 to-purple-50 dark:from-pink-950/20 dark:to-purple-950/20">
+        <section className="py-16 px-4 bg-gradient-to-br from-accent via-background to-secondary">
           <ScrollReveal direction="up">
             <div className="max-w-4xl mx-auto text-center">
               <h1 className="font-serif text-4xl md:text-5xl font-bold text-foreground mb-6">Get in Touch</h1>

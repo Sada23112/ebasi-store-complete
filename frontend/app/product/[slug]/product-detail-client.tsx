@@ -26,6 +26,7 @@ import {
 import Link from "next/link"
 import { ProductDetailSkeleton } from "@/components/skeletons"
 import { ScrollReveal } from "@/components/scroll-reveal"
+import { SplitText, Reveal } from "@/components/motion/primitives"
 import { useWishlist } from "@/lib/wishlist"
 import api from "@/lib/api"
 import { getAbsoluteImageUrl, getBadgeInfo, cn, formatWhatsAppBaseUrl } from "@/lib/utils"
@@ -295,12 +296,16 @@ export function ProductDetailClient({ slug, initialProduct }: ProductDetailClien
   const savedInWishlist = isSaved(product.id)
 
   return (
-    <div className="min-h-screen bg-background animate-fade-in">
-      <main className="pt-20 pb-28 sm:pb-16">
+    <div className="relative isolate min-h-screen overflow-x-clip bg-background">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[700px]">
+        <div className="animate-aurora absolute -left-40 -top-40 h-[520px] w-[520px] rounded-full bg-primary/10 blur-[120px]" />
+        <div className="animate-aurora absolute -right-40 top-20 h-[460px] w-[460px] rounded-full bg-gold/20 blur-[120px]" style={{ animationDelay: "-8s" }} />
+      </div>
+      <main className="pt-28 pb-28 sm:pt-32 sm:pb-16">
         {/* Breadcrumb */}
-        <div className="px-4 py-3 border-b">
+        <div className="px-4 py-2">
           <div className="max-w-7xl mx-auto">
-            <nav className="flex items-center space-x-2 text-xs sm:text-sm text-muted-foreground overflow-x-auto scrollbar-hide whitespace-nowrap py-1">
+            <nav aria-label="Breadcrumb" className="inline-flex max-w-full items-center space-x-2 overflow-x-auto whitespace-nowrap rounded-full border border-border/60 bg-card/70 px-4 py-2 text-xs text-muted-foreground backdrop-blur scrollbar-hide sm:text-sm">
               <Link href="/" className="hover:text-foreground transition-colors">
                 Home
               </Link>
@@ -323,10 +328,10 @@ export function ProductDetailClient({ slug, initialProduct }: ProductDetailClien
         </div>
 
         <div className="max-w-7xl mx-auto px-4 py-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16">
             {/* Product Media Gallery */}
             <ScrollReveal direction="right">
-              <div className="space-y-4">
+              <div className="space-y-4 lg:sticky lg:top-28">
                 <ProductGallery mediaItems={mediaItems} productName={product.name} />
               </div>
             </ScrollReveal>
@@ -361,16 +366,22 @@ export function ProductDetailClient({ slug, initialProduct }: ProductDetailClien
                     )}
                   </div>
 
-                  <h1 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-foreground mb-3 leading-tight">
-                    {product.name}
-                  </h1>
+                  {product.category?.name && (
+                    <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.3em] text-primary">{product.category.name}</p>
+                  )}
+                  <SplitText
+                    as="h1"
+                    text={product.name}
+                    stagger={0.04}
+                    className="mb-4 font-serif text-4xl font-semibold leading-[1.02] tracking-tight text-foreground sm:text-5xl lg:text-6xl"
+                  />
 
                   <div className="flex items-center gap-3 mb-4">
                     <div className="flex items-center">
                       {[...Array(5)].map((_, i) => (
                         <Star
                           key={i}
-                          className={`h-4 w-4 ${i < Math.floor(product.average_rating || 0) ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
+                          className={`h-4 w-4 ${i < Math.floor(product.average_rating || 0) ? "fill-gold text-gold" : "text-border"
                             }`}
                         />
                       ))}
@@ -382,13 +393,14 @@ export function ProductDetailClient({ slug, initialProduct }: ProductDetailClien
                 </div>
 
                 {/* Price Display */}
-                <div className="flex items-baseline gap-3 p-5 bg-gradient-to-r from-muted/50 via-muted/30 to-background rounded-2xl border border-border/60 shadow-xs">
-                  <span className="text-3xl sm:text-4xl font-bold text-foreground font-sans tracking-tight">₹{product.price}</span>
+                <div className="relative flex flex-wrap items-baseline gap-3 overflow-hidden rounded-[1.5rem] border border-border/60 bg-card/80 p-6 backdrop-blur">
+                  <div className="gamosa-band absolute inset-x-0 top-0 h-[6px] opacity-70" aria-hidden />
+                  <span className="font-serif text-5xl font-semibold tracking-tight text-foreground sm:text-6xl">₹{product.price}</span>
                   {product.compare_price && parseFloat(product.compare_price) > parseFloat(product.price) && (
                     <span className="text-lg sm:text-xl text-muted-foreground line-through font-sans">₹{product.compare_price}</span>
                   )}
                   {product.discount_percentage > 0 && (
-                    <Badge variant="secondary" className="bg-emerald-600 text-white font-semibold text-xs px-2.5 py-0.5 shadow-xs">
+                    <Badge variant="secondary" className="rounded-full bg-primary text-primary-foreground font-semibold text-xs px-3 py-1">
                       {product.discount_percentage}% OFF
                     </Badge>
                   )}
@@ -437,7 +449,7 @@ export function ProductDetailClient({ slug, initialProduct }: ProductDetailClien
                           aria-label={`Select size option: ${size}`}
                           onClick={() => setSelectedSize(size)}
                           className={cn(
-                            "transition-all duration-300 active:scale-95 text-xs sm:text-sm h-9 px-3.5 focus-visible:ring-2 focus-visible:ring-primary",
+                            "rounded-full transition-all duration-300 active:scale-95 text-xs sm:text-sm h-10 px-5 focus-visible:ring-2 focus-visible:ring-primary",
                             isSelected
                               ? "bg-primary text-primary-foreground font-semibold shadow-xs ring-2 ring-primary/30"
                               : "bg-transparent hover:border-primary/50 hover:bg-muted/30"
@@ -509,14 +521,15 @@ export function ProductDetailClient({ slug, initialProduct }: ProductDetailClien
                     className="flex-1"
                   >
                     <Button
-                      className={`w-full text-white font-bold h-12 text-base shadow-md transition-all duration-300 active:scale-[0.98] ${
-                        isOutOfStock ? "bg-amber-600 hover:bg-amber-700" : "bg-green-600 hover:bg-green-700"
+                      className={`group relative w-full overflow-hidden rounded-full text-white font-semibold h-14 text-base shadow-[0_16px_32px_-14px_rgba(0,0,0,0.35)] transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] ${
+                        isOutOfStock ? "bg-amber-600 hover:bg-amber-700" : "bg-[#25D366] hover:bg-[#1ebe5b]"
                       }`}
                     >
                       <svg className="h-5 w-5 mr-2.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                         <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
                       </svg>
                       {isOutOfStock ? "Inquire Restock on WhatsApp" : "Order via WhatsApp"}
+                      <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-white/30 transition-transform duration-1000 group-hover:translate-x-[400%]" />
                     </Button>
                   </a>
 
@@ -527,8 +540,8 @@ export function ProductDetailClient({ slug, initialProduct }: ProductDetailClien
                     onClick={handleWishlistClick}
                     aria-label={savedInWishlist ? "Remove from wishlist" : "Add to wishlist"}
                     className={cn(
-                      "h-12 px-4 transition-all duration-300 active:scale-90 focus-visible:ring-2 focus-visible:ring-primary",
-                      savedInWishlist ? "bg-red-500 text-white hover:bg-red-600" : "bg-transparent",
+                      "h-14 w-14 rounded-full px-0 transition-all duration-300 active:scale-90 focus-visible:ring-2 focus-visible:ring-primary",
+                      savedInWishlist ? "bg-primary text-primary-foreground hover:bg-primary/90" : "bg-transparent",
                       poppingHeart && "animate-heart-pop"
                     )}
                     title={savedInWishlist ? "Remove from wishlist" : "Add to wishlist"}
@@ -542,7 +555,7 @@ export function ProductDetailClient({ slug, initialProduct }: ProductDetailClien
                     variant="outline"
                     onClick={handleShare}
                     aria-label="Share this product"
-                    className="h-12 px-4 bg-transparent transition-all active:scale-95 focus-visible:ring-2 focus-visible:ring-primary"
+                    className="h-14 w-14 rounded-full px-0 bg-transparent transition-all active:scale-95 focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     {isSharing ? <Check className="h-5 w-5 text-green-500" aria-hidden="true" /> : <Share2 className="h-5 w-5" aria-hidden="true" />}
                   </Button>
@@ -550,27 +563,27 @@ export function ProductDetailClient({ slug, initialProduct }: ProductDetailClien
               </div>
 
               {/* Service & Store Highlights */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 py-4 border-t border-b">
-                <div className="flex items-center gap-3 text-sm font-medium text-foreground">
-                  <div className="p-2 rounded-full bg-primary/10 text-primary">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="group flex items-center gap-3 rounded-2xl border border-border/60 bg-card/60 p-3 text-sm font-medium text-foreground transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30">
+                  <div className="p-2.5 rounded-full transition-transform duration-500 group-hover:rotate-12 bg-primary/10 text-primary">
                     <Store className="h-4 w-4" />
                   </div>
                   <span>Store Pickup & Dispatch</span>
                 </div>
-                <div className="flex items-center gap-3 text-sm font-medium text-foreground">
-                  <div className="p-2 rounded-full bg-green-500/10 text-green-600">
+                <div className="group flex items-center gap-3 rounded-2xl border border-border/60 bg-card/60 p-3 text-sm font-medium text-foreground transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30">
+                  <div className="p-2.5 rounded-full transition-transform duration-500 group-hover:rotate-12 bg-green-500/10 text-green-600">
                     <MessageCircle className="h-4 w-4" />
                   </div>
                   <span>Direct WhatsApp Assistance</span>
                 </div>
-                <div className="flex items-center gap-3 text-sm font-medium text-foreground">
-                  <div className="p-2 rounded-full bg-amber-500/10 text-amber-600">
+                <div className="group flex items-center gap-3 rounded-2xl border border-border/60 bg-card/60 p-3 text-sm font-medium text-foreground transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30">
+                  <div className="p-2.5 rounded-full transition-transform duration-500 group-hover:rotate-12 bg-amber-500/10 text-amber-600">
                     <Sparkles className="h-4 w-4" />
                   </div>
                   <span>Authentic Handloom & Quality</span>
                 </div>
-                <div className="flex items-center gap-3 text-sm font-medium text-foreground">
-                  <div className="p-2 rounded-full bg-blue-500/10 text-blue-600">
+                <div className="group flex items-center gap-3 rounded-2xl border border-border/60 bg-card/60 p-3 text-sm font-medium text-foreground transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30">
+                  <div className="p-2.5 rounded-full transition-transform duration-500 group-hover:rotate-12 bg-blue-500/10 text-blue-600">
                     <ShieldCheck className="h-4 w-4" />
                   </div>
                   <span>100% Genuine Assamese Wear</span>
@@ -581,11 +594,11 @@ export function ProductDetailClient({ slug, initialProduct }: ProductDetailClien
         </div>
 
           {/* Product Tabs */}
-          <div className="mt-16">
+          <Reveal className="mt-20 sm:mt-28">
             <Tabs defaultValue="description" className="w-full">
-              <TabsList className="grid w-full grid-cols-2 max-w-md">
-                <TabsTrigger value="description" className="transition-all">Description & Details</TabsTrigger>
-                <TabsTrigger value="reviews" className="transition-all">Reviews ({reviews.length})</TabsTrigger>
+              <TabsList className="grid h-12 w-full max-w-md grid-cols-2 rounded-full bg-muted p-1">
+                <TabsTrigger value="description" className="rounded-full transition-all data-[state=active]:bg-foreground data-[state=active]:text-background">Description & Details</TabsTrigger>
+                <TabsTrigger value="reviews" className="rounded-full transition-all data-[state=active]:bg-foreground data-[state=active]:text-background">Reviews ({reviews.length})</TabsTrigger>
               </TabsList>
 
               <TabsContent value="description" className="mt-6 animate-fade-up">
@@ -742,7 +755,7 @@ export function ProductDetailClient({ slug, initialProduct }: ProductDetailClien
                 </div>
               </TabsContent>
             </Tabs>
-          </div>
+          </Reveal>
         </div>
       </main>
 

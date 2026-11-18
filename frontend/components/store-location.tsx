@@ -105,7 +105,7 @@ export function StoreLocation() {
                     {/* Instagram */}
                     {instagramUrl && (
                       <div className="flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-full bg-pink-500/10 text-pink-600 flex items-center justify-center shrink-0 mt-0.5">
+                        <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
                           <Instagram className="h-4 w-4" />
                         </div>
                         <div>

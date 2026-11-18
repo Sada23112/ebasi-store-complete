@@ -4,28 +4,32 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: oklch(1 0 0); /* White */
-  --foreground: oklch(0.35 0 0); /* Dark gray #4b5563 */
-  --card: oklch(1 0 0); /* Crisp clean white for cards */
-  --card-foreground: oklch(0.35 0 0); /* Dark gray text on cards */
-  --popover: oklch(1 0 0); /* White */
-  --popover-foreground: oklch(0.35 0 0); /* Dark gray */
-  --primary: oklch(0.6 0.25 330); /* Pink #DB2777 */
-  --primary-foreground: oklch(1 0 0); /* White text on pink */
-  --primary-dark: oklch(0.4 0.25 330); /* Darker pink for better contrast */
-  --secondary: oklch(0.95 0.005 285); /* Soft cool gray */
-  --secondary-foreground: oklch(0.35 0 0); /* Dark gray text */
-  --muted: oklch(0.93 0.005 285); /* High-visibility soft neutral gray for skeletons & subtle backgrounds */
-  --muted-foreground: oklch(0.45 0 0); /* Legible muted text */
-  --accent: oklch(0.96 0.015 330); /* Soft premium light-pink tint */
-  --accent-foreground: oklch(0.4 0.25 330); /* Rich deep pink for high contrast */
+  /* Ivory silk + Gamosa crimson + Muga gold */
+  --background: oklch(0.985 0.008 85);
+  --foreground: oklch(0.24 0.025 30);
+  --card: oklch(0.995 0.004 85);
+  --card-foreground: oklch(0.24 0.025 30);
+  --popover: oklch(0.995 0.004 85);
+  --popover-foreground: oklch(0.24 0.025 30);
+  --primary: oklch(0.5 0.185 25);
+  --primary-foreground: oklch(0.99 0.005 85);
+  --primary-dark: oklch(0.38 0.15 25);
+  --secondary: oklch(0.95 0.015 80);
+  --secondary-foreground: oklch(0.28 0.025 30);
+  --muted: oklch(0.945 0.012 80);
+  --muted-foreground: oklch(0.47 0.02 40);
+  --accent: oklch(0.95 0.03 60);
+  --accent-foreground: oklch(0.38 0.15 25);
+  --gold: oklch(0.76 0.13 78);
+  --gold-deep: oklch(0.6 0.12 70);
+  --ink: oklch(0.2 0.02 30);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.88 0 0); /* Crisp light border #e2e4e8 */
-  --input: oklch(0.96 0 0); /* Soft input background */
-  --ring: oklch(0.6 0.25 330 / 0.5); /* Pink focus ring */
-  --chart-1: oklch(0.6 0.25 330);
-  --chart-2: oklch(0.7 0.15 60);
+  --border: oklch(0.89 0.015 75);
+  --input: oklch(0.965 0.01 80);
+  --ring: oklch(0.5 0.185 25 / 0.5);
+  --chart-1: oklch(0.5 0.185 25);
+  --chart-2: oklch(0.76 0.13 78);
   --chart-3: oklch(0.577 0.245 27.325);
   --chart-4: oklch(0.35 0 0);
   --chart-5: oklch(0.9 0 0);
@@ -34,10 +38,11 @@
   --sidebar-foreground: oklch(0.35 0 0);
   --sidebar-primary: oklch(0.98 0 0);
   --sidebar-primary-foreground: oklch(0.35 0 0);
-  --sidebar-accent: oklch(0.6 0.25 330);
+  --sidebar-accent: oklch(0.5 0.185 25);
   --sidebar-accent-foreground: oklch(1 0 0);
   --sidebar-border: oklch(0.88 0 0);
-  --sidebar-ring: oklch(0.6 0.25 330 / 0.5);
+  --sidebar-ring: oklch(0.5 0.185 25 / 0.5);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .dark {
@@ -87,6 +92,9 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-dark: var(--primary-dark);
+  --color-gold: var(--gold);
+  --color-gold-deep: var(--gold-deep);
+  --color-ink: var(--ink);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -114,6 +122,7 @@
   }
   body {
     @apply bg-background text-foreground;
+    overflow-x: clip;
     font-family: var(--font-inter), system-ui, sans-serif;
   }
   h1, h2, h3, h4, h5, h6, .font-serif {
@@ -260,6 +269,63 @@
 html {
   scroll-behavior: smooth;
 }
+
+/* Lenis smooth scrolling */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+::selection { background: oklch(0.5 0.185 25); color: oklch(0.99 0.005 85); }
+
+/* ===== Signature motion & texture layer ===== */
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes marquee-reverse { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+@keyframes float-y { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+@keyframes shine { from { background-position: 200% center; } to { background-position: -200% center; } }
+@keyframes aurora {
+  0%,100% { transform: translate(0,0) scale(1); }
+  33% { transform: translate(8%,-6%) scale(1.15); }
+  66% { transform: translate(-6%,8%) scale(0.95); }
+}
+
+@keyframes page-enter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.page-enter { animation: page-enter .7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+.marquee-track { display: flex; width: max-content; animation: marquee var(--marquee-duration, 40s) linear infinite; }
+.marquee-track.reverse { animation-name: marquee-reverse; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+.animate-spin-slow { animation: spin-slow 18s linear infinite; }
+.animate-float { animation: float-y 6s ease-in-out infinite; }
+.animate-aurora { animation: aurora 18s ease-in-out infinite; }
+
+.text-shine {
+  background: linear-gradient(110deg, var(--primary) 35%, var(--gold) 50%, var(--primary) 65%);
+  background-size: 200% auto;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: shine 6s linear infinite;
+}
+
+/* Gamosa-inspired woven border (red motif bands on ivory) */
+.gamosa-band {
+  height: 14px;
+  background:
+    repeating-linear-gradient(90deg, var(--primary) 0 10px, transparent 10px 14px, var(--primary) 14px 18px, transparent 18px 30px),
+    linear-gradient(var(--primary), var(--primary)) top / 100% 2px no-repeat,
+    linear-gradient(var(--primary), var(--primary)) bottom / 100% 2px no-repeat;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+          mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  opacity: .85;
+}
+
+/* Subtle film grain for depth */
+.grain::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .06; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.premium-shadow-hover { box-shadow: 0 24px 48px -16px oklch(0.3 0.08 30 / 0.22); }
 
 /* Accessibility: Reduced Motion Support */
 @media (prefers-reduced-motion: reduce) {

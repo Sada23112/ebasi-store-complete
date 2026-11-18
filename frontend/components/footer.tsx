@@ -6,6 +6,9 @@ import { Instagram, MapPin, Phone, MessageCircle, Youtube, Facebook, Globe } fro
 import { Button } from "@/components/ui/button"
 import { useStore } from "@/lib/store-context"
 import { trackWhatsAppConversion } from "@/lib/analytics"
+import { SplitText, Magnetic, Reveal } from "@/components/motion/primitives"
+import { ArrowUpRight } from "lucide-react"
+import { motion } from "framer-motion"
 
 export function Footer() {
   const pathname = usePathname()
@@ -48,13 +51,41 @@ export function Footer() {
   }
 
   return (
-    <footer className="bg-muted py-12 border-t border-border">
+    <footer className="relative overflow-hidden bg-secondary/70 pt-0">
+      <div className="gamosa-band" aria-hidden />
+
+      {/* Closing call-to-action */}
+      <div className="container mx-auto px-4 pb-16 pt-20 sm:px-6 sm:pt-28 lg:px-8">
+        <div className="flex flex-col items-start justify-between gap-10 border-b border-border pb-16 md:flex-row md:items-end">
+          <SplitText
+            as="h2"
+            text="Find your weave. Let's talk."
+            className="max-w-3xl font-serif text-5xl font-semibold leading-[0.98] tracking-tight text-foreground sm:text-7xl lg:text-8xl"
+          />
+          <Reveal delay={0.2}>
+            <Magnetic strength={0.4}>
+              <a
+                href={`https://wa.me/${store.whatsapp_number || store.phone_raw}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackWhatsAppConversion({ source: "footer" })}
+                className="group relative flex h-36 w-36 flex-col items-center justify-center gap-1 overflow-hidden rounded-full bg-primary text-center text-sm font-semibold text-primary-foreground shadow-2xl sm:h-44 sm:w-44"
+              >
+                <span className="absolute inset-0 scale-0 rounded-full bg-ink transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-100" />
+                <ArrowUpRight className="relative h-6 w-6 transition-transform duration-500 group-hover:rotate-45" />
+                <span className="relative">Chat on<br />WhatsApp</span>
+              </a>
+            </Magnetic>
+          </Reveal>
+        </div>
+      </div>
+
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Logo, Description & Social */}
           <div className="md:col-span-2 space-y-4">
             <div>
-              <h3 className="text-2xl font-serif font-bold text-foreground">{store.name}</h3>
+              <h3 className="text-3xl font-serif font-semibold text-foreground">{store.name}</h3>
               <p className="text-xs text-primary font-semibold tracking-wider uppercase mt-0.5">
                 {store.enterprise_name}
               </p>
@@ -95,7 +126,7 @@ export function Footer() {
                   <Button
                     variant="outline"
                     size="icon"
-                    className={`bg-transparent min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 focus-visible:ring-2 focus-visible:ring-primary ${getSocialButtonClass(social.platform)}`}
+                    className={`rounded-full bg-transparent transition-transform duration-300 hover:-translate-y-1 min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 focus-visible:ring-2 focus-visible:ring-primary ${getSocialButtonClass(social.platform)}`}
                   >
                     {renderSocialIcon(social.platform)}
                     <span className="sr-only">{social.display_name || social.platform}</span>
@@ -110,22 +141,22 @@ export function Footer() {
             <h4 className="font-semibold text-foreground">Explore Store</h4>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link href="/shop" className="text-muted-foreground hover:text-primary transition-colors">
+                <Link href="/shop" className="inline-block text-muted-foreground transition-all duration-300 hover:translate-x-1 hover:text-primary">
                   All Collections
                 </Link>
               </li>
               <li>
-                <Link href="/shop?category=traditional-mekhela-chador" className="text-muted-foreground hover:text-primary transition-colors">
+                <Link href="/shop?category=traditional-mekhela-chador" className="inline-block text-muted-foreground transition-all duration-300 hover:translate-x-1 hover:text-primary">
                   Mekhela Sador
                 </Link>
               </li>
               <li>
-                <Link href="/about" className="text-muted-foreground hover:text-primary transition-colors">
+                <Link href="/about" className="inline-block text-muted-foreground transition-all duration-300 hover:translate-x-1 hover:text-primary">
                   About Us
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="text-muted-foreground hover:text-primary transition-colors">
+                <Link href="/contact" className="inline-block text-muted-foreground transition-all duration-300 hover:translate-x-1 hover:text-primary">
                   Contact & Location
                 </Link>
               </li>
@@ -147,12 +178,12 @@ export function Footer() {
                 </span>
               </li>
               <li className="pt-2">
-                <Link href="/privacy-policy" className="text-muted-foreground hover:text-primary transition-colors">
+                <Link href="/privacy-policy" className="inline-block text-muted-foreground transition-all duration-300 hover:translate-x-1 hover:text-primary">
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link href="/terms-of-service" className="text-muted-foreground hover:text-primary transition-colors">
+                <Link href="/terms-of-service" className="inline-block text-muted-foreground transition-all duration-300 hover:translate-x-1 hover:text-primary">
                   Terms of Service
                 </Link>
               </li>
@@ -161,7 +192,7 @@ export function Footer() {
         </div>
 
         {/* Bottom Section */}
-        <div className="mt-8 pt-8 border-t border-border">
+        <div className="mt-12 pt-8 border-t border-border">
           <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
             <p className="text-muted-foreground text-sm">
               © {new Date().getFullYear()} {store.name} ({store.enterprise_name}). All rights reserved.
@@ -172,6 +203,22 @@ export function Footer() {
           </div>
         </div>
       </div>
+
+      <motion.div
+        aria-hidden
+        className="pointer-events-none mt-10 select-none overflow-hidden"
+        initial="hidden"
+        whileInView="show"
+        viewport={{ once: true, amount: 0.3 }}
+      >
+        <motion.p
+          variants={{ hidden: { y: "60%", opacity: 0 }, show: { y: "0%", opacity: 1 } }}
+          transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
+          className="whitespace-nowrap pb-[2vw] text-center font-serif text-[17vw] font-semibold leading-[0.85] tracking-tighter text-primary/[0.12]"
+        >
+          {store.brand_name || "EBASI STORE"}
+        </motion.p>
+      </motion.div>
     </footer>
   )
 }
