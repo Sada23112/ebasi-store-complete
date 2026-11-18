@@ -56,7 +56,7 @@ export function SplitText({
   )
 }
 
-/** Fade/slide/blur reveal on scroll. */
+/** Fade/slide reveal on scroll (opacity + transform only, so it stays on the GPU). `blur` is kept for API compatibility. */
 export function Reveal({
   children,
   className,
@@ -78,8 +78,8 @@ export function Reveal({
   return (
     <motion.div
       className={className}
-      initial={reduce ? false : { opacity: 0, y, x, filter: blur ? "blur(8px)" : "blur(0px)" }}
-      whileInView={{ opacity: 1, y: 0, x: 0, filter: "blur(0px)" }}
+      initial={reduce ? false : { opacity: 0, y, x }}
+      whileInView={{ opacity: 1, y: 0, x: 0 }}
       viewport={{ once, margin: "0px 0px -8% 0px" }}
       transition={{ duration: 0.9, ease: EASE, delay }}
     >

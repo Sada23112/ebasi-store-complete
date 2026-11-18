@@ -59,7 +59,7 @@ export function InstagramFeed() {
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-[1.2s] ease-[cubic-bezier(0.16,1,0.3,1)]"
                   unoptimized
                 />
-                <div className="absolute inset-0 bg-primary/70 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                <div className="absolute inset-0 bg-primary/75 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                   <div className="text-white text-center p-2">
                     <Instagram className="h-6 w-6 mx-auto mb-2" aria-hidden="true" />
                     <p className="text-xs line-clamp-2 mt-1 opacity-90">{post.caption}</p>

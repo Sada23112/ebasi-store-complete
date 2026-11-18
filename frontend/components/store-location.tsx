@@ -171,7 +171,7 @@ export function StoreLocation() {
                   allowFullScreen={false}
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
-                  className="w-full h-full object-cover filter grayscale-[0.1] contrast-[1.05]"
+                  className="w-full h-full object-cover"
                 />
               </div>
             </ScrollReveal>

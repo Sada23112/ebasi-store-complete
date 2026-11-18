@@ -451,8 +451,8 @@ function ShopContent() {
       {/* Header */}
       <section className="grain relative isolate overflow-hidden px-4 pb-14 pt-32 sm:pb-20 sm:pt-40">
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-          <div className="animate-aurora absolute -left-32 -top-32 h-[420px] w-[420px] rounded-full bg-primary/15 blur-[110px]" />
-          <div className="animate-aurora absolute -right-32 top-10 h-[380px] w-[380px] rounded-full bg-gold/25 blur-[110px]" style={{ animationDelay: "-7s" }} />
+          <div className="animate-aurora absolute -left-32 -top-32 h-[420px] w-[420px] rounded-full text-primary/15" />
+          <div className="animate-aurora absolute -right-32 top-10 h-[380px] w-[380px] rounded-full text-gold/25" style={{ animationDelay: "-7s" }} />
         </div>
         <div className="mx-auto flex max-w-7xl flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div>

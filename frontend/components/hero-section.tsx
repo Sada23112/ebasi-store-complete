@@ -58,13 +58,13 @@ export function HeroSection() {
       >
         {/* Animated aurora backdrop */}
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-          <div className="animate-aurora absolute -top-40 -left-32 h-[520px] w-[520px] rounded-full bg-primary/15 blur-[120px]" />
+          <div className="animate-aurora absolute -top-40 -left-32 h-[520px] w-[520px] rounded-full text-primary/15" />
           <div
-            className="animate-aurora absolute top-1/3 -right-40 h-[480px] w-[480px] rounded-full bg-gold/25 blur-[120px]"
+            className="animate-aurora absolute top-1/3 -right-40 h-[480px] w-[480px] rounded-full text-gold/25"
             style={{ animationDelay: "-6s" }}
           />
           <div
-            className="animate-aurora absolute -bottom-40 left-1/3 h-[420px] w-[420px] rounded-full bg-primary/10 blur-[100px]"
+            className="animate-aurora absolute -bottom-40 left-1/3 h-[420px] w-[420px] rounded-full text-primary/10"
             style={{ animationDelay: "-12s" }}
           />
           {/* fine woven grid */}
@@ -191,7 +191,7 @@ export function HeroSection() {
                   initial={reduce ? false : { opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 1, ease: EASE, delay: 1.2 }}
-                  className="absolute inset-x-5 bottom-5 rounded-2xl border border-white/20 bg-white/10 p-4 text-white backdrop-blur-xl sm:inset-x-7 sm:bottom-7"
+                  className="absolute inset-x-5 bottom-5 rounded-2xl border border-white/20 bg-ink/35 p-4 text-white backdrop-blur-md sm:inset-x-7 sm:bottom-7"
                 >
                   <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-gold">Featured</p>
                   <h3 className="mt-1 font-serif text-xl font-semibold sm:text-2xl">

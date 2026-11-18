@@ -36,8 +36,11 @@ export function Navigation() {
 
   useMotionValueEvent(scrollY, "change", (y) => {
     const prev = scrollY.getPrevious() ?? 0
-    setIsScrolled(y > 20)
-    setHidden(y > prev && y > 240 && !isSearchExpanded)
+    // Only touch React state when the value actually flips
+    const scrolled = y > 20
+    const hide = y > prev && y > 240 && !isSearchExpanded
+    setIsScrolled((v) => (v === scrolled ? v : scrolled))
+    setHidden((v) => (v === hide ? v : hide))
   })
 
   useEffect(() => {
@@ -121,8 +124,8 @@ export function Navigation() {
       className={cn(
         "fixed left-0 right-0 top-0 z-50 transition-[margin,border-radius,background-color,box-shadow,padding,max-width] duration-500",
         isScrolled
-          ? "mx-2 mt-2 rounded-full border border-border/60 bg-background/75 py-0 shadow-[0_12px_40px_-12px_oklch(0.3_0.08_30/0.25)] backdrop-blur-xl sm:mx-auto sm:mt-4 sm:max-w-6xl"
-          : "border-b border-transparent bg-background/40 py-3 backdrop-blur-sm"
+          ? "mx-2 mt-2 rounded-full border border-border/60 bg-background/90 py-0 shadow-[0_12px_40px_-12px_oklch(0.3_0.08_30/0.25)] backdrop-blur-md sm:mx-auto sm:mt-4 sm:max-w-6xl"
+          : "border-b border-transparent bg-transparent py-3"
       )}
     >
       <div className="container mx-auto px-3 sm:px-6 lg:px-8">

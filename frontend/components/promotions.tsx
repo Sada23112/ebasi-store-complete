@@ -30,9 +30,9 @@ export function Promotions() {
     <section className="grain relative isolate overflow-hidden bg-ink px-4 py-24 text-white sm:py-32">
       {/* Glow field */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        <div className="animate-aurora absolute -left-40 top-0 h-[600px] w-[600px] rounded-full bg-primary/40 blur-[140px]" />
+        <div className="animate-aurora absolute -left-40 top-0 h-[600px] w-[600px] rounded-full text-primary/40" />
         <div
-          className="animate-aurora absolute -right-40 bottom-0 h-[500px] w-[500px] rounded-full bg-gold/20 blur-[140px]"
+          className="animate-aurora absolute -right-40 bottom-0 h-[500px] w-[500px] rounded-full text-gold/20"
           style={{ animationDelay: "-9s" }}
         />
       </div>
@@ -70,7 +70,7 @@ export function Promotions() {
                 />
                 <div
                   aria-hidden
-                  className="absolute -bottom-32 -left-10 h-72 w-72 rounded-full bg-gold/20 blur-3xl transition-opacity duration-700 group-hover:opacity-60"
+                  className="absolute -bottom-32 -left-10 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,oklch(0.76_0.13_78/0.35),transparent)] transition-opacity duration-700 group-hover:opacity-60"
                 />
                 <div className="relative">
                   <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] backdrop-blur">
@@ -98,7 +98,7 @@ export function Promotions() {
             <Reveal delay={0.1} y={50}>
               <Link
                 href="/shop"
-                className="group relative flex h-full flex-col justify-between overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.04] p-8 backdrop-blur-sm transition-colors duration-500 hover:border-gold/40 hover:bg-white/[0.07]"
+                className="group relative flex h-full flex-col justify-between overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.04] p-8 transition-colors duration-500 hover:border-gold/40 hover:bg-white/[0.07]"
               >
                 <span className="text-xs font-semibold uppercase tracking-[0.25em] text-gold">New collection</span>
                 <div className="mt-6">

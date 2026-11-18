@@ -84,7 +84,7 @@ export function ProductCard({
           {/* Badges */}
           <div className="pointer-events-none absolute left-2.5 top-2.5 z-10 flex flex-col gap-1.5 sm:left-4 sm:top-4">
             {isOutOfStock && (
-              <span className="rounded-full bg-ink/80 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-wider text-white backdrop-blur sm:text-[10px]">
+              <span className="rounded-full bg-ink/90 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-wider text-white sm:text-[10px]">
                 Sold out
               </span>
             )}
@@ -94,7 +94,7 @@ export function ProductCard({
               </span>
             )}
             {badge && (
-              <span className="rounded-full bg-background/85 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-wider text-foreground backdrop-blur sm:text-[10px]">
+              <span className="rounded-full bg-background/85 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-wider text-foreground sm:text-[10px]">
                 {badge.label}
               </span>
             )}
@@ -102,7 +102,7 @@ export function ProductCard({
 
           {/* Hover CTA */}
           <div className="absolute inset-x-2.5 bottom-2.5 z-10 sm:inset-x-4 sm:bottom-4">
-            <div className="flex translate-y-0 items-center justify-between rounded-full bg-background/90 py-1.5 pl-4 pr-1.5 text-xs font-semibold text-foreground opacity-100 backdrop-blur-md transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] sm:translate-y-[140%] sm:py-2 sm:pl-5 sm:pr-2 sm:text-sm sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100">
+            <div className="flex translate-y-0 items-center justify-between rounded-full bg-background/95 py-1.5 pl-4 pr-1.5 text-xs font-semibold text-foreground opacity-100 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] sm:translate-y-[140%] sm:py-2 sm:pl-5 sm:pr-2 sm:text-sm sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100">
               {isOutOfStock ? "Inquire restock" : "View piece"}
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform duration-500 group-hover:rotate-45 sm:h-8 sm:w-8">
                 <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
@@ -147,7 +147,7 @@ export function ProductCard({
           onToggleWishlist(product)
         }}
         className={cn(
-          "absolute right-2.5 top-2.5 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-background/85 shadow-md backdrop-blur transition-all duration-300 hover:scale-110 active:scale-90 sm:right-4 sm:top-4 sm:h-10 sm:w-10",
+          "absolute right-2.5 top-2.5 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-background/90 shadow-md transition-all duration-300 hover:scale-110 active:scale-90 sm:right-4 sm:top-4 sm:h-10 sm:w-10",
           saved ? "text-primary" : "text-foreground",
           pop && "animate-heart-pop",
         )}

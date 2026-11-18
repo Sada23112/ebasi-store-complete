@@ -298,8 +298,8 @@ export function ProductDetailClient({ slug, initialProduct }: ProductDetailClien
   return (
     <div className="relative isolate min-h-screen overflow-x-clip bg-background">
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[700px]">
-        <div className="animate-aurora absolute -left-40 -top-40 h-[520px] w-[520px] rounded-full bg-primary/10 blur-[120px]" />
-        <div className="animate-aurora absolute -right-40 top-20 h-[460px] w-[460px] rounded-full bg-gold/20 blur-[120px]" style={{ animationDelay: "-8s" }} />
+        <div className="animate-aurora absolute -left-40 -top-40 h-[520px] w-[520px] rounded-full text-primary/10" />
+        <div className="animate-aurora absolute -right-40 top-20 h-[460px] w-[460px] rounded-full text-gold/20" style={{ animationDelay: "-8s" }} />
       </div>
       <main className="pt-28 pb-28 sm:pt-32 sm:pb-16">
         {/* Breadcrumb */}
