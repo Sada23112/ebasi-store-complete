@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import Image from "next/image"
 import { usePathname } from "next/navigation"
 import { Instagram, MapPin, Phone, MessageCircle, Youtube, Facebook, Globe } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -85,11 +86,20 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Logo, Description & Social */}
           <div className="md:col-span-2 space-y-4">
-            <div>
-              <h3 className="text-3xl font-serif font-semibold text-foreground">{store.name}</h3>
-              <p className="text-xs text-primary font-semibold tracking-wider uppercase mt-0.5">
-                {store.enterprise_name}
-              </p>
+            <div className="flex items-center gap-3.5">
+              <Image
+                src={store.logo_url || "/images/branding/logo.png"}
+                alt={`${store.name} logo`}
+                width={56}
+                height={56}
+                className="h-14 w-14 rounded-full object-cover shadow-md ring-1 ring-primary-dark/15 shrink-0"
+              />
+              <div>
+                <h3 className="text-3xl font-serif font-semibold text-foreground">{store.name}</h3>
+                <p className="text-xs text-primary font-semibold tracking-wider uppercase mt-0.5">
+                  {store.enterprise_name}
+                </p>
+              </div>
             </div>
             <p className="text-muted-foreground max-w-md text-sm leading-relaxed">
               {store.short_description}

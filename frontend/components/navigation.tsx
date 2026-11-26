@@ -4,6 +4,7 @@ import type React from "react"
 
 import { useState, useRef, useEffect } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { useRouter, usePathname } from "next/navigation"
 import { Search, Menu, X, Heart } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -115,6 +116,7 @@ export function Navigation() {
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : !!pathname?.startsWith(href))
   const brand = store.brand_name || "EBASI STORE"
+  const logoSrc = store.logo_url || "/images/branding/logo.png"
 
   return (
     <m.nav
@@ -135,10 +137,15 @@ export function Navigation() {
         <div className="flex items-center justify-between h-14 sm:h-16">
           {/* Logo */}
           <div className="flex-shrink-0">
-            <Link href="/" aria-label="Ms Ebasi Store Home" className="group flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary font-serif text-lg font-semibold italic text-primary-foreground transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:rotate-[360deg]">
-                {brand.charAt(0)}
-              </span>
+            <Link href="/" aria-label="Ms Ebasi Store Home" className="group flex items-center gap-2.5">
+              <Image
+                src={logoSrc}
+                alt={`${brand} logo`}
+                width={40}
+                height={40}
+                priority
+                className="h-9 w-9 sm:h-10 sm:w-10 rounded-full object-cover shadow-sm ring-1 ring-primary-dark/15 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
+              />
               <span className="relative block overflow-hidden font-serif text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
                 <span className="block transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-full">{brand}</span>
                 <span aria-hidden className="absolute inset-0 block translate-y-full italic text-primary transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-0">{brand}</span>

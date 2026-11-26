@@ -34,8 +34,8 @@ const defaultStoreProfile: StoreProfileData = {
   meta_title: "Ms Ebasi Store | Authentic Assamese Traditional Attire & Handlooms",
   meta_description: "Discover authentic Assamese Mekhela Sador, Deori Egu-Jokasiba, Gamusa, and traditional handloom silk attire at Ms Ebasi Store, Dhemaji, Assam.",
   meta_keywords: "Assamese handloom, Mekhela Sador, Deori Egu-Jokasiba, Dhemaji boutique, Muga silk, Paat silk, Gamusa",
-  logo_url: null,
-  favicon_url: null,
+  logo_url: "/images/branding/logo.png",
+  favicon_url: "/icon.png",
   og_share_image_url: "/images/branding/og-image.jpg",
 }
 
@@ -119,7 +119,15 @@ export function StoreProvider({
   initialConfig?: Partial<CmsConfigResponse> | null
 }) {
   const [store, setStore] = useState<StoreProfileData>(() =>
-    initialConfig?.store ? { ...defaultStoreProfile, ...initialConfig.store } : defaultStoreProfile
+    initialConfig?.store
+      ? {
+          ...defaultStoreProfile,
+          ...initialConfig.store,
+          logo_url: initialConfig.store.logo_url || defaultStoreProfile.logo_url,
+          favicon_url: initialConfig.store.favicon_url || defaultStoreProfile.favicon_url,
+          og_share_image_url: initialConfig.store.og_share_image_url || defaultStoreProfile.og_share_image_url,
+        }
+      : defaultStoreProfile
   )
   const [socialLinks, setSocialLinks] = useState<SocialLinkItem[]>(() =>
     initialConfig?.social_links && initialConfig.social_links.length > 0
@@ -135,7 +143,13 @@ export function StoreProvider({
     try {
       const data = await adminApi.getPublicCmsConfig()
       if (data.store) {
-        setStore((prev) => ({ ...prev, ...data.store }))
+        setStore((prev) => ({
+          ...prev,
+          ...data.store,
+          logo_url: data.store.logo_url || prev.logo_url || defaultStoreProfile.logo_url,
+          favicon_url: data.store.favicon_url || prev.favicon_url || defaultStoreProfile.favicon_url,
+          og_share_image_url: data.store.og_share_image_url || prev.og_share_image_url || defaultStoreProfile.og_share_image_url,
+        }))
       }
       if (data.social_links && data.social_links.length > 0) {
         setSocialLinks(data.social_links)

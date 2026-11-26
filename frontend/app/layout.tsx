@@ -1,5 +1,5 @@
 import type React from "react"
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { Cormorant_Garamond, Inter } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { Suspense } from "react"
@@ -93,6 +93,10 @@ export const metadata: Metadata = {
   category: "fashion",
   generator: "v0.app",
 }
+
+export const viewport: Viewport = {
+  themeColor: "#573126",
+}
 import { Navigation } from "@/components/navigation"
 import { Footer } from "@/components/footer"
 import { Toaster } from "@/components/ui/toaster"
@@ -134,7 +138,7 @@ export default async function RootLayout({
               name: "Ms Ebasi Store",
               alternateName: ["EBASI STORE", "EBASI ENTERPRISE"],
               url: process.env.NEXT_PUBLIC_SITE_URL || "https://ebasistore.com",
-              logo: `${process.env.NEXT_PUBLIC_SITE_URL || "https://ebasistore.com"}/images/branding/logo.svg`,
+              logo: `${process.env.NEXT_PUBLIC_SITE_URL || "https://ebasistore.com"}/images/branding/logo.png`,
               image: `${process.env.NEXT_PUBLIC_SITE_URL || "https://ebasistore.com"}/images/branding/og-image.jpg`,
               description:
                 "Authentic Assamese Mekhela Sadors, Deori Egu-Jokasiba, traditional sarees, and handcrafted women's fashion.",

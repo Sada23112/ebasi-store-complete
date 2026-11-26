@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
+import Image from "next/image"
 import { Lock, User, Eye, EyeOff, ShieldAlert, ArrowLeft, CheckCircle2, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -69,8 +70,15 @@ export default function AdminLoginPage() {
 
       <Card className="w-full max-w-md border-border/80 shadow-2xl rounded-2xl backdrop-blur-sm bg-card/95">
         <CardHeader className="text-center pb-4 pt-8">
-          <div className="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-tr from-primary to-primary/80 flex items-center justify-center shadow-lg shadow-primary/20 mb-4">
-            <Lock className="w-7 h-7 text-white" />
+          <div className="mx-auto w-20 h-20 rounded-full overflow-hidden shadow-lg ring-2 ring-primary/20 mb-4">
+            <Image
+              src="/images/branding/logo.png"
+              alt={STORE_INFO.name}
+              width={80}
+              height={80}
+              priority
+              className="w-full h-full object-cover"
+            />
           </div>
           <CardTitle className="text-2xl sm:text-3xl font-serif font-bold tracking-tight text-foreground">
             {STORE_INFO.name}

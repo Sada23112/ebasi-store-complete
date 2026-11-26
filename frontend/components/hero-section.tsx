@@ -3,13 +3,13 @@
 import Link from "next/link"
 import Image from "next/image"
 import { m, useReducedMotion } from "framer-motion"
-import { Instagram, ArrowRight, ArrowDown, Sparkles } from "lucide-react"
+import { Instagram, ArrowRight, ArrowDown } from "lucide-react"
 import { useStore } from "@/lib/store-context"
 import { SplitText, Magnetic, Marquee, EASE } from "@/components/motion/primitives"
 
 const DEFAULT_IMAGE = "https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=1200&auto=format&fit=crop"
 
-function RotatingBadge() {
+function RotatingBadge({ logoSrc }: { logoSrc: string }) {
   const text = "HANDWOVEN IN ASSAM • EBASI STORE • "
   return (
     <div className="relative h-28 w-28 sm:h-36 sm:w-36">
@@ -21,8 +21,8 @@ function RotatingBadge() {
           <textPath href="#circle" textLength={236} lengthAdjust="spacing">{text}</textPath>
         </text>
       </svg>
-      <div className="absolute inset-[30%] flex items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg">
-        <Sparkles className="h-5 w-5" />
+      <div className="absolute inset-[27%] overflow-hidden rounded-full shadow-lg ring-2 ring-background">
+        <Image src={logoSrc} alt="" width={64} height={64} className="h-full w-full object-cover" />
       </div>
     </div>
   )
@@ -36,6 +36,7 @@ export function HeroSection() {
 
   const instagramUrl = getSocialUrl("instagram")
   const heroImageSrc = hero.image_url || hero.image_url_fallback || DEFAULT_IMAGE
+  const logoSrc = store.logo_url || "/images/branding/logo.png"
   const heading = hero.heading || "Style that Speaks. Fashion that Lasts."
   const [line1, ...rest] = heading.split(".")
   const line2 = rest.join(".").trim()
@@ -193,7 +194,7 @@ export function HeroSection() {
                 className="absolute -left-2 top-6 sm:-left-8 lg:-left-14"
               >
                 <div className="rounded-full bg-background/95 p-1 shadow-xl">
-                  <RotatingBadge />
+                  <RotatingBadge logoSrc={logoSrc} />
                 </div>
               </m.div>
 

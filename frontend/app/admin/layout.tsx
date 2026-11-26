@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import Link from "next/link"
+import Image from "next/image"
 import {
   LayoutDashboard,
   Package,
@@ -109,10 +110,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4 p-4 animate-fade-in">
         <div className="relative flex items-center justify-center">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-primary to-primary/80 flex items-center justify-center text-white shadow-xl shadow-primary/20">
-            <Store className="w-7 h-7" />
+          <div className="w-16 h-16 rounded-full overflow-hidden shadow-xl ring-2 ring-primary/25">
+            <Image src="/images/branding/logo.png" alt={STORE_INFO.name} width={64} height={64} className="w-full h-full object-cover" />
           </div>
-          <div className="absolute -inset-1.5 rounded-2xl border-2 border-primary/30 animate-pulse" />
         </div>
         <div className="text-center space-y-1">
           <p className="text-sm font-semibold text-foreground tracking-tight">Verifying Administrator Session...</p>
@@ -234,9 +234,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         {/* Brand Header */}
         <div className="p-5 border-b border-border/60">
           <Link href="/admin" className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary to-primary/80 flex items-center justify-center text-white shadow-md shadow-primary/20 shrink-0">
-              <Store className="w-5 h-5" />
-            </div>
+            <Image
+              src="/images/branding/logo.png"
+              alt={STORE_INFO.name}
+              width={44}
+              height={44}
+              className="w-11 h-11 rounded-full object-cover shadow-md ring-1 ring-primary/20 shrink-0"
+            />
             <div>
               <div className="font-serif font-bold text-lg tracking-tight text-foreground leading-tight">
                 {STORE_INFO.name}
@@ -315,9 +319,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <SheetContent side="left" className="p-0 w-72 bg-card border-r border-border flex flex-col">
                 <div className="p-5 border-b border-border/60 flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white font-bold text-sm">
-                      E
-                    </div>
+                    <Image
+                      src="/images/branding/logo.png"
+                      alt={STORE_INFO.name}
+                      width={36}
+                      height={36}
+                      className="w-9 h-9 rounded-full object-cover shadow-sm ring-1 ring-primary/20 shrink-0"
+                    />
                     <div>
                       <div className="font-serif font-bold text-base">{STORE_INFO.name}</div>
                       <div className="text-[10px] text-muted-foreground">Admin Workspace</div>
