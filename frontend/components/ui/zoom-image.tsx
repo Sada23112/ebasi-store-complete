@@ -17,25 +17,40 @@ interface ZoomableImageProps {
 export function ZoomableImage({ src, alt, width, height, className, priority = false }: ZoomableImageProps) {
     const [currentSrc, setCurrentSrc] = useState(src)
     const [showZoom, setShowZoom] = useState(false)
-    const [position, setPosition] = useState({ x: 50, y: 50 })
+    const [hasZoomed, setHasZoomed] = useState(false)
     const imageRef = useRef<HTMLDivElement>(null)
+    const lensRef = useRef<HTMLDivElement>(null)
+    const rectRef = useRef<DOMRect | null>(null)
+
+    const handleMouseEnter = () => {
+        if (imageRef.current) {
+            rectRef.current = imageRef.current.getBoundingClientRect()
+        }
+        setHasZoomed(true)
+        setShowZoom(true)
+    }
+
+    const handleMouseLeave = () => {
+        rectRef.current = null
+        setShowZoom(false)
+    }
 
     const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
-        if (!imageRef.current) return
+        const rect = rectRef.current || imageRef.current?.getBoundingClientRect()
+        if (!rect || !lensRef.current) return
 
-        const { left, top, width, height } = imageRef.current.getBoundingClientRect()
-        const x = Math.max(0, Math.min(100, ((e.clientX - left) / width) * 100))
-        const y = Math.max(0, Math.min(100, ((e.clientY - top) / height) * 100))
+        const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100))
+        const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100))
 
-        setPosition({ x, y })
+        lensRef.current.style.backgroundPosition = `${x}% ${y}%`
     }
 
     return (
         <div
             ref={imageRef}
             className={cn("relative overflow-hidden cursor-crosshair group select-none", className)}
-            onMouseEnter={() => setShowZoom(true)}
-            onMouseLeave={() => setShowZoom(false)}
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}
             onMouseMove={handleMouseMove}
         >
             <Image
@@ -45,6 +60,7 @@ export function ZoomableImage({ src, alt, width, height, className, priority = f
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 600px"
                 className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
                 priority={priority}
+                fetchPriority={priority ? "high" : undefined}
                 onError={() => setCurrentSrc("/images/placeholders/placeholder.svg")}
             />
 
@@ -54,15 +70,16 @@ export function ZoomableImage({ src, alt, width, height, className, priority = f
                 Hover to inspect weave
             </div>
 
-            {/* Desktop Zoom Lens */}
+            {/* Desktop Zoom Lens (lazily bound on first hover; updated without React re-renders) */}
             <div
+                ref={lensRef}
                 className={cn(
                     "absolute inset-0 pointer-events-none hidden md:block transition-opacity duration-300 ease-out",
                     showZoom ? "opacity-100" : "opacity-0"
                 )}
                 style={{
-                    backgroundImage: `url(${currentSrc})`,
-                    backgroundPosition: `${position.x}% ${position.y}%`,
+                    backgroundImage: hasZoomed ? `url(${currentSrc})` : undefined,
+                    backgroundPosition: "50% 50%",
                     backgroundSize: "220%",
                     backgroundRepeat: "no-repeat",
                 }}

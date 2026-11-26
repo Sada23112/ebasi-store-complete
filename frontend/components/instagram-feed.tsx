@@ -19,7 +19,7 @@ export function InstagramFeed() {
   }, [])
 
   return (
-    <section className="py-24 sm:py-32 px-4 bg-background">
+    <section className="below-fold-section py-24 sm:py-32 px-4 bg-background">
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-14">
           <Eyebrow className="justify-center">{STORE_INFO.instagram.handle}</Eyebrow>

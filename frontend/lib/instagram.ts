@@ -15,9 +15,7 @@ export async function getInstagramPosts(): Promise<InstagramPost[]> {
             ? window.location.origin
             : (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000")
 
-        const response = await fetch(`${baseUrl}/api/instagram`, {
-            cache: "no-store",
-        })
+        const response = await fetch(`${baseUrl}/api/instagram`)
 
         if (!response.ok) {
             console.error("Failed to fetch Instagram posts:", response.status)

@@ -3,10 +3,11 @@ from rest_framework.response import Response
 from rest_framework.decorators import action
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from django.shortcuts import get_object_or_404
+from django.core.cache import cache
 
 from admin_api.permissions import RequireStaffPermission
 from admin_api.models import log_audit
-from .models import StoreProfile, SocialLink, HeroSection, PageContent, MediaAsset
+from .models import StoreProfile, SocialLink, HeroSection, PageContent, MediaAsset, get_cms_cache_version
 from .serializers import (
     StoreProfileSerializer,
     PublicStoreProfileSerializer,
@@ -32,8 +33,17 @@ class PublicCmsConfigView(views.APIView):
     permission_classes = [permissions.AllowAny]
 
     def get(self, request):
-        serializer = PublicCmsConfigSerializer(instance={}, context={'request': request})
-        return Response(serializer.data)
+        version = get_cms_cache_version()
+        cache_key = f"cms_public_config:v{version}:{request.scheme}:{request.get_host()}"
+        data = cache.get(cache_key)
+        if data is None:
+            serializer = PublicCmsConfigSerializer(instance={}, context={'request': request})
+            data = serializer.data
+            cache.set(cache_key, data, timeout=300)
+        return Response(
+            data,
+            headers={'Cache-Control': 'public, max-age=60, stale-while-revalidate=300'},
+        )
 
 
 class PublicPageContentView(views.APIView):
@@ -44,9 +54,18 @@ class PublicPageContentView(views.APIView):
     permission_classes = [permissions.AllowAny]
 
     def get(self, request, slug):
-        page = get_object_or_404(PageContent, slug=slug, is_published=True)
-        serializer = PublicPageContentSerializer(page, context={'request': request})
-        return Response(serializer.data)
+        version = get_cms_cache_version()
+        cache_key = f"cms_public_page:v{version}:{slug}:{request.scheme}:{request.get_host()}"
+        data = cache.get(cache_key)
+        if data is None:
+            page = get_object_or_404(PageContent, slug=slug, is_published=True)
+            serializer = PublicPageContentSerializer(page, context={'request': request})
+            data = serializer.data
+            cache.set(cache_key, data, timeout=300)
+        return Response(
+            data,
+            headers={'Cache-Control': 'public, max-age=60, stale-while-revalidate=300'},
+        )
 
 
 # ==============================================================================

@@ -232,9 +232,29 @@ from django.dispatch import receiver
 from django.core.cache import cache
 
 PRODUCT_PRICE_CACHE_KEY = 'global_product_price_range'
+CATEGORY_CACHE_VERSION_KEY = 'shop_category_cache_version'
+
+
+def get_category_cache_version():
+    version = cache.get(CATEGORY_CACHE_VERSION_KEY)
+    if version is None:
+        version = 1
+        cache.set(CATEGORY_CACHE_VERSION_KEY, version, timeout=None)
+    return version
+
 
 @receiver([post_save, post_delete], sender=Product)
 def invalidate_product_price_cache(sender, **kwargs):
     if kwargs.get('raw', False):
         return
     cache.delete(PRODUCT_PRICE_CACHE_KEY)
+
+
+@receiver([post_save, post_delete], sender=Category)
+def invalidate_category_cache(sender, **kwargs):
+    if kwargs.get('raw', False):
+        return
+    try:
+        cache.incr(CATEGORY_CACHE_VERSION_KEY)
+    except ValueError:
+        cache.set(CATEGORY_CACHE_VERSION_KEY, 2, timeout=None)

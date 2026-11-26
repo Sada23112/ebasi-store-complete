@@ -15,7 +15,7 @@ import { triggerNavigationStart } from "@/components/navigation-progress-bar"
 import { STORE_INFO } from "@/lib/constants"
 import { trackWhatsAppConversion, trackSearch } from "@/lib/analytics"
 import { useStore } from "@/lib/store-context"
-import { motion, useScroll, useMotionValueEvent } from "framer-motion"
+import { m, useScroll, useMotionValueEvent, useReducedMotion } from "framer-motion"
 
 export function Navigation() {
   const pathname = usePathname()
@@ -32,6 +32,7 @@ export function Navigation() {
 
   const [hidden, setHidden] = useState(false)
   const [hovered, setHovered] = useState<string | null>(null)
+  const reduce = useReducedMotion()
   const { scrollY } = useScroll()
 
   useMotionValueEvent(scrollY, "change", (y) => {
@@ -116,19 +117,21 @@ export function Navigation() {
   const brand = store.brand_name || "EBASI STORE"
 
   return (
-    <motion.nav
+    <m.nav
       aria-label="Main Navigation"
-      initial={{ y: -100, opacity: 0 }}
+      initial={reduce ? false : { y: -80, opacity: 0 }}
       animate={{ y: hidden ? -110 : 0, opacity: 1 }}
-      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-      className={cn(
-        "fixed left-0 right-0 top-0 z-50 transition-[margin,border-radius,background-color,box-shadow,padding,max-width] duration-500",
-        isScrolled
-          ? "mx-2 mt-2 rounded-full border border-border/60 bg-background/90 py-0 shadow-[0_12px_40px_-12px_oklch(0.3_0.08_30/0.25)] backdrop-blur-md sm:mx-auto sm:mt-4 sm:max-w-6xl"
-          : "border-b border-transparent bg-transparent py-3"
-      )}
+      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 px-2 pt-2 sm:px-6 sm:pt-3"
     >
-      <div className="container mx-auto px-3 sm:px-6 lg:px-8">
+      <div
+        className={cn(
+          "pointer-events-auto mx-auto max-w-6xl rounded-full px-3 sm:px-6 transition-[background-color,border-color,box-shadow] duration-300",
+          isScrolled
+            ? "border border-border/60 bg-background/95 shadow-[0_12px_32px_-12px_oklch(0.3_0.08_30/0.22)] backdrop-blur-sm"
+            : "border border-transparent bg-transparent"
+        )}
+      >
         <div className="flex items-center justify-between h-14 sm:h-16">
           {/* Logo */}
           <div className="flex-shrink-0">
@@ -161,7 +164,7 @@ export function Navigation() {
                     )}
                   >
                     {highlight && (
-                      <motion.span
+                      <m.span
                         layoutId="nav-pill"
                         className="absolute inset-0 rounded-full bg-foreground"
                         transition={{ type: "spring", stiffness: 380, damping: 30 }}
@@ -283,11 +286,11 @@ export function Navigation() {
                 <div className="mt-12 flex flex-col space-y-3 px-2 pb-10">
                   <p className="px-3 text-[11px] font-semibold uppercase tracking-[0.3em] text-primary">Menu</p>
                   {menuItems.map((item, i) => (
-                    <motion.div
+                    <m.div
                       key={item.name}
-                      initial={{ opacity: 0, x: 40 }}
+                      initial={reduce ? false : { opacity: 0, x: 24 }}
                       animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.1 + i * 0.07 }}
+                      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1], delay: 0.05 + i * 0.05 }}
                     >
                       <Link
                         href={item.href}
@@ -300,7 +303,7 @@ export function Navigation() {
                         <span className="font-sans text-xs font-medium text-muted-foreground">0{i + 1}</span>
                         {item.name}
                       </Link>
-                    </motion.div>
+                    </m.div>
                   ))}
 
                   <Link
@@ -360,7 +363,7 @@ export function Navigation() {
           </div>
         </div>
       </div>
-    </motion.nav>
+    </m.nav>
   )
 }
 

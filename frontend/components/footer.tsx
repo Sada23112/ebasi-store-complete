@@ -8,11 +8,12 @@ import { useStore } from "@/lib/store-context"
 import { trackWhatsAppConversion } from "@/lib/analytics"
 import { SplitText, Magnetic, Reveal } from "@/components/motion/primitives"
 import { ArrowUpRight } from "lucide-react"
-import { motion } from "framer-motion"
+import { m, useReducedMotion } from "framer-motion"
 
 export function Footer() {
   const pathname = usePathname()
   const { store, socialLinks } = useStore()
+  const reduce = useReducedMotion()
 
   if (pathname?.startsWith('/admin')) {
     return null
@@ -51,7 +52,7 @@ export function Footer() {
   }
 
   return (
-    <footer className="relative overflow-hidden bg-secondary/70 pt-0">
+    <footer className="below-fold-section relative overflow-hidden bg-secondary/70 pt-0">
       <div className="gamosa-band" aria-hidden />
 
       {/* Closing call-to-action */}
@@ -204,21 +205,21 @@ export function Footer() {
         </div>
       </div>
 
-      <motion.div
+      <m.div
         aria-hidden
         className="pointer-events-none mt-10 select-none overflow-hidden"
-        initial="hidden"
+        initial={reduce ? false : "hidden"}
         whileInView="show"
         viewport={{ once: true, amount: 0.3 }}
       >
-        <motion.p
+        <m.p
           variants={{ hidden: { y: "60%", opacity: 0 }, show: { y: "0%", opacity: 1 } }}
-          transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
           className="whitespace-nowrap pb-[2vw] text-center font-serif text-[17vw] font-semibold leading-[0.85] tracking-tighter text-primary/[0.12]"
         >
           {store.brand_name || "EBASI STORE"}
-        </motion.p>
-      </motion.div>
+        </m.p>
+      </m.div>
     </footer>
   )
 }

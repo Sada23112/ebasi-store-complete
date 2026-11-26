@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { usePathname } from "next/navigation"
 import { MapPin, Navigation, Phone, Instagram, Sparkles, MessageCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -12,6 +13,7 @@ import { trackWhatsAppConversion } from "@/lib/analytics"
 export function StoreLocation() {
   const pathname = usePathname()
   const { store, getSocialUrl } = useStore()
+  const [showMap, setShowMap] = useState(false)
 
   if (pathname?.startsWith('/admin')) {
     return null
@@ -23,7 +25,7 @@ export function StoreLocation() {
   const mapsDirections = store.google_maps_directions_url || "https://www.google.com/maps/dir/?api=1&destination=Railway,+Station+Rd,+opposite+Parmananda+Academy,+Nagakhelia+No.2,+Dhemaji,+Assam+787057"
 
   return (
-    <section className="py-12 sm:py-16 px-4 bg-muted/40 border-t border-border/50">
+    <section className="below-fold-section py-12 sm:py-16 px-4 bg-muted/40 border-t border-border/50">
       <div className="max-w-7xl mx-auto">
         <ScrollReveal direction="up">
           <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-12">
@@ -158,21 +160,46 @@ export function StoreLocation() {
             </ScrollReveal>
           </div>
 
-          {/* Interactive Google Map Embed */}
+          {/* Interactive Google Map Embed (Click-to-Load Facade to avoid eager 3P map scripts) */}
           <div className="lg:col-span-7 flex flex-col">
             <ScrollReveal direction="left" className="h-full">
               <div className="relative w-full h-[300px] sm:h-[380px] lg:h-full min-h-[300px] rounded-2xl overflow-hidden border border-border/60 shadow-sm bg-muted">
-                <iframe
-                  title="Ms Ebasi Store Location Map"
-                  src={mapsEmbed}
-                  width="100%"
-                  height="100%"
-                  style={{ border: 0 }}
-                  allowFullScreen={false}
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  className="w-full h-full object-cover"
-                />
+                {showMap ? (
+                  <iframe
+                    title="Ms Ebasi Store Location Map"
+                    src={mapsEmbed}
+                    width="100%"
+                    height="100%"
+                    style={{ border: 0 }}
+                    allowFullScreen={false}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full flex-col items-center justify-center gap-4 bg-gradient-to-br from-secondary via-background to-accent p-6 text-center">
+                    <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
+                      <MapPin className="h-7 w-7" aria-hidden="true" />
+                    </div>
+                    <div className="max-w-sm space-y-1.5">
+                      <p className="font-serif text-xl font-bold text-foreground">
+                        {store.name} — {store.address_city || "Dhemaji"}
+                      </p>
+                      <p className="text-xs sm:text-sm text-muted-foreground">
+                        {store.address_street}, {store.address_locality}, {store.address_city}, {store.address_state}
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setShowMap(true)}
+                      className="rounded-full border-primary/40 bg-background px-6 font-semibold text-primary hover:bg-primary hover:text-primary-foreground min-h-[44px]"
+                    >
+                      <MapPin className="h-4 w-4 mr-2" aria-hidden="true" />
+                      Load Interactive Map
+                    </Button>
+                  </div>
+                )}
               </div>
             </ScrollReveal>
           </div>

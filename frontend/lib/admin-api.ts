@@ -1111,13 +1111,13 @@ class EbasiAdminAPI {
 
   // Public CMS consumption
   async getPublicCmsConfig(): Promise<CmsConfigResponse> {
-    const res = await fetch(`${API_BASE_URL}/cms/config/`, { cache: 'no-store' })
+    const res = await fetch(`${API_BASE_URL}/cms/config/`)
     if (!res.ok) throw new Error("Failed to load CMS configuration")
     return res.json()
   }
 
   async getPublicCmsPage(slug: string): Promise<PageContentData> {
-    const res = await fetch(`${API_BASE_URL}/cms/pages/${slug}/`, { cache: 'no-store' })
+    const res = await fetch(`${API_BASE_URL}/cms/pages/${slug}/`)
     if (!res.ok) throw new Error(`Failed to load page content for ${slug}`)
     return res.json()
   }

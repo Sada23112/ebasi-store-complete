@@ -29,7 +29,14 @@ export async function GET() {
 
         const data = await response.json()
 
-        return NextResponse.json({ data: data.data })
+        return NextResponse.json(
+            { data: data.data },
+            {
+                headers: {
+                    "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=7200",
+                },
+            }
+        )
     } catch (error) {
         console.error("Error fetching Instagram posts:", error)
         return NextResponse.json(

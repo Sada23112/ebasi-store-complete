@@ -42,12 +42,14 @@ function SectionHeader() {
   )
 }
 
-export function FeaturedProducts() {
-  const [products, setProducts] = useState<Product[]>([])
-  const [loading, setLoading] = useState(true)
+export function FeaturedProducts({ initialProducts }: { initialProducts?: Product[] | null }) {
+  const [products, setProducts] = useState<Product[]>(() => initialProducts ?? [])
+  const [loading, setLoading] = useState(!initialProducts)
   const { toggle, isSaved } = useWishlist()
 
   useEffect(() => {
+    if (initialProducts && initialProducts.length > 0) return
+
     async function fetchProducts() {
       try {
         let response = await fetch(`${API_BASE_URL}/products/featured/`)
@@ -72,7 +74,7 @@ export function FeaturedProducts() {
       }
     }
     fetchProducts()
-  }, [])
+  }, [initialProducts])
 
   const handleToggle = (product: ProductCardData) => {
     const p = product as Product

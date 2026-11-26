@@ -4,8 +4,9 @@ import { Cormorant_Garamond, Inter } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { Suspense } from "react"
 import "./globals.css"
-import { STORE_INFO } from "@/lib/constants"
+import { STORE_INFO, API_BASE_URL } from "@/lib/constants"
 import { AnalyticsTracker } from "@/components/analytics-tracker"
+import type { CmsConfigResponse } from "@/lib/admin-api"
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -100,14 +101,30 @@ import { StoreProvider } from "@/lib/store-context"
 import { SmoothScroll } from "@/components/motion/smooth-scroll"
 import { ScrollProgress } from "@/components/motion/primitives"
 
-export default function RootLayout({
+async function getInitialCmsConfig(): Promise<Partial<CmsConfigResponse> | null> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/cms/config/`, {
+      next: { revalidate: 60 },
+      signal: AbortSignal.timeout(2500),
+    })
+    if (!res.ok) return null
+    return await res.json()
+  } catch {
+    return null
+  }
+}
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const initialConfig = await getInitialCmsConfig()
+
   return (
     <html lang="en">
       <head>
+        <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="anonymous" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -147,7 +164,7 @@ export default function RootLayout({
         />
       </head>
       <body className={`${inter.variable} ${cormorant.variable} ${inter.className} antialiased`}>
-        <StoreProvider>
+        <StoreProvider initialConfig={initialConfig}>
           <a
             href="#main-content"
             className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2.5 focus:bg-primary focus:text-primary-foreground focus:rounded-lg focus:shadow-xl focus:outline-none focus:ring-2 focus:ring-primary-foreground text-sm font-semibold transition-all"

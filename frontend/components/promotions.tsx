@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { ArrowUpRight, MessageCircle, Sparkles, Store, Clock } from "lucide-react"
-import { motion, useReducedMotion } from "framer-motion"
+import { m, useReducedMotion } from "framer-motion"
 import { SplitText, Eyebrow, Reveal, Tilt, CountUp, EASE } from "@/components/motion/primitives"
 
 const BENEFITS = [
@@ -27,7 +27,7 @@ export function Promotions() {
   const reduce = useReducedMotion()
 
   return (
-    <section className="grain relative isolate overflow-hidden bg-ink px-4 py-24 text-white sm:py-32">
+    <section className="below-fold-section grain relative isolate overflow-hidden bg-ink px-4 py-24 text-white sm:py-32">
       {/* Glow field */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <div className="animate-aurora absolute -left-40 top-0 h-[600px] w-[600px] rounded-full text-primary/40" />
@@ -130,12 +130,12 @@ export function Promotions() {
         {/* Benefits */}
         <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-3">
           {BENEFITS.map((b, i) => (
-            <motion.div
+            <m.div
               key={b.title}
-              initial={reduce ? false : { opacity: 0, y: 40 }}
+              initial={reduce ? false : { opacity: 0, y: 28 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-              transition={{ duration: 0.9, ease: EASE, delay: i * 0.12 }}
+              transition={{ duration: 0.7, ease: EASE, delay: i * 0.1 }}
               className="group relative overflow-hidden rounded-[1.5rem] border border-white/10 p-7"
             >
               <span className="absolute inset-0 origin-bottom scale-y-0 bg-white/[0.06] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-y-100" />
@@ -146,7 +146,7 @@ export function Promotions() {
                 <h4 className="mt-6 font-serif text-2xl font-semibold">{b.title}</h4>
                 <p className="mt-2 text-sm text-white/60">{b.text}</p>
               </div>
-            </motion.div>
+            </m.div>
           ))}
         </div>
       </div>

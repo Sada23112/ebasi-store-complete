@@ -67,7 +67,7 @@ export function Testimonials() {
   // Repeat so the marquee always overflows the viewport
   const row = [...testimonials, ...testimonials]
   return (
-    <section className="relative scroll-mt-24 overflow-hidden bg-secondary/60 py-24 sm:py-32">
+    <section className="below-fold-section relative scroll-mt-24 overflow-hidden bg-secondary/60 py-24 sm:py-32">
       <div className="mx-auto mb-14 max-w-7xl px-4 text-center sm:mb-20">
         <Eyebrow className="justify-center">Kind Words</Eyebrow>
         <SplitText

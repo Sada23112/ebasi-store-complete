@@ -209,6 +209,7 @@ function ShopContent() {
   const [selectedCategory, setSelectedCategory] = useState("All")
   const [selectedBadge, setSelectedBadge] = useState("All")
   const [priceRange, setPriceRange] = useState<number[]>([0, 1000000])
+  const [appliedPriceRange, setAppliedPriceRange] = useState<number[] | null>(null)
   const [dbMinPrice, setDbMinPrice] = useState<number>(0)
   const [dbMaxPrice, setDbMaxPrice] = useState<number>(1000000)
   const [sortBy, setSortBy] = useState("default")
@@ -229,6 +230,7 @@ function ShopContent() {
 
   const isInternalUrlUpdate = useRef(false)
   const lastSyncedSearchRef = useRef<string | null>(null)
+  const priceBoundsInitializedRef = useRef(false)
 
   useEffect(() => {
     async function fetchCategories() {
@@ -297,7 +299,25 @@ function ShopContent() {
 
   const [hasError, setHasError] = useState(false)
 
+  // Debounce slider drags so moving the price thumb doesn't fire a request per pixel
   useEffect(() => {
+    if (!priceBoundsInitializedRef.current) return
+    const isAtDefaultBounds = priceRange[0] <= dbMinPrice && priceRange[1] >= dbMaxPrice
+    const timer = setTimeout(() => {
+      if (isAtDefaultBounds) {
+        setAppliedPriceRange((prev) => (prev === null ? null : null))
+      } else {
+        setAppliedPriceRange((prev) =>
+          prev && prev[0] === priceRange[0] && prev[1] === priceRange[1] ? prev : [priceRange[0], priceRange[1]]
+        )
+      }
+    }, 250)
+    return () => clearTimeout(timer)
+  }, [priceRange[0], priceRange[1], dbMinPrice, dbMaxPrice])
+
+  useEffect(() => {
+    const controller = new AbortController()
+
     async function loadProducts() {
       try {
         setLoading(true)
@@ -322,8 +342,10 @@ function ShopContent() {
         if (selectedCategory && selectedCategory !== "All") params.category = selectedCategory
         if (selectedBadge && selectedBadge !== "All") params.badge = selectedBadge
 
-        if (priceRange[0] > dbMinPrice) params.min_price = priceRange[0]
-        if (priceRange[1] < dbMaxPrice) params.max_price = priceRange[1]
+        if (appliedPriceRange) {
+          if (appliedPriceRange[0] > dbMinPrice) params.min_price = appliedPriceRange[0]
+          if (appliedPriceRange[1] < dbMaxPrice) params.max_price = appliedPriceRange[1]
+        }
 
         if (showInStockOnly) params.in_stock = "true"
         if (showOnSaleOnly) params.on_sale = "true"
@@ -335,7 +357,9 @@ function ShopContent() {
           }
         })
 
-        const response = await fetch(`${API_BASE_URL}/products/?${queryParams.toString()}`)
+        const response = await fetch(`${API_BASE_URL}/products/?${queryParams.toString()}`, {
+          signal: controller.signal,
+        })
         if (response.ok) {
           const data = await response.json()
           const list = data.results || []
@@ -344,7 +368,8 @@ function ShopContent() {
           const pageSize = 20
           setTotalPages(Math.ceil((data.count || list.length) / pageSize))
 
-          if (data.max_price !== undefined && dbMaxPrice === 1000000) {
+          if (data.max_price !== undefined && !priceBoundsInitializedRef.current) {
+            priceBoundsInitializedRef.current = true
             const roundedMin = Math.floor(parseFloat(data.min_price || 0))
             const roundedMax = Math.ceil(parseFloat(data.max_price)) || 100000
             setDbMinPrice(roundedMin)
@@ -354,15 +379,19 @@ function ShopContent() {
         } else {
           setHasError(true)
         }
-      } catch (error) {
+      } catch (error: any) {
+        if (error?.name === "AbortError") return
         console.error("Failed to fetch products", error)
         setHasError(true)
       } finally {
-        setLoading(false)
+        if (!controller.signal.aborted) {
+          setLoading(false)
+        }
       }
     }
     loadProducts()
-  }, [currentPage, debouncedSearchQuery, selectedCategory, selectedBadge, priceRange[0], priceRange[1], sortBy, showInStockOnly, showOnSaleOnly, dbMinPrice, dbMaxPrice])
+    return () => controller.abort()
+  }, [currentPage, debouncedSearchQuery, selectedCategory, selectedBadge, appliedPriceRange?.[0], appliedPriceRange?.[1], sortBy, showInStockOnly, showOnSaleOnly])
 
   const handleSetSearchInput = (val: string) => {
     setSearchInput(val)
@@ -401,6 +430,7 @@ function ShopContent() {
     setDebouncedSearchQuery("")
     setSelectedCategory("All")
     setSelectedBadge("All")
+    setAppliedPriceRange(null)
     setPriceRange([dbMinPrice, dbMaxPrice])
     setShowInStockOnly(false)
     setShowOnSaleOnly(false)

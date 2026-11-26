@@ -3,7 +3,7 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from django.shortcuts import get_object_or_404
 from django.core.cache import cache
-from .models import Category, Product, Review, ProductImage, AnalyticsEvent, PRODUCT_PRICE_CACHE_KEY
+from .models import Category, Product, Review, ProductImage, AnalyticsEvent, PRODUCT_PRICE_CACHE_KEY, get_category_cache_version
 from .pagination import StandardResultsSetPagination
 from .serializers import CategorySerializer, ProductListSerializer, ProductDetailSerializer, ReviewSerializer, AnalyticsEventSerializer
 from django.db.models import Q, Count, Avg, Prefetch
@@ -16,6 +16,19 @@ MAX_ANALYTICS_BATCH_SIZE = 25
 class CategoryListView(generics.ListAPIView):
     queryset = Category.objects.filter(is_active=True)
     serializer_class = CategorySerializer
+
+    def list(self, request, *args, **kwargs):
+        version = get_category_cache_version()
+        cache_key = f"shop_categories:v{version}:{request.scheme}:{request.get_host()}:{request.get_full_path()}"
+        data = cache.get(cache_key)
+        if data is None:
+            response = super().list(request, *args, **kwargs)
+            data = response.data
+            cache.set(cache_key, data, timeout=300)
+        return Response(
+            data,
+            headers={'Cache-Control': 'public, max-age=60, stale-while-revalidate=300'},
+        )
 
 
 class ProductListView(generics.ListAPIView):
@@ -131,6 +144,11 @@ class FeaturedProductsView(generics.ListAPIView):
         ).prefetch_related(
             Prefetch('images', queryset=ProductImage.objects.order_by('-is_primary', 'order'))
         ).order_by('-created_at')
+
+    def list(self, request, *args, **kwargs):
+        response = super().list(request, *args, **kwargs)
+        response['Cache-Control'] = 'public, max-age=60, stale-while-revalidate=300'
+        return response
 
 
 class CategoryProductsView(generics.ListAPIView):

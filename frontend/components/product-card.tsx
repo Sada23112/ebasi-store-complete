@@ -3,7 +3,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { motion, useReducedMotion } from "framer-motion"
+import { m, useReducedMotion } from "framer-motion"
 import { Heart, ArrowUpRight, Star } from "lucide-react"
 import { cn, getAbsoluteImageUrl, getBadgeInfo } from "@/lib/utils"
 import { EASE } from "@/components/motion/primitives"
@@ -37,6 +37,7 @@ export function ProductCard({
 }) {
   const reduce = useReducedMotion()
   const [pop, setPop] = useState(false)
+  const [showSecondary, setShowSecondary] = useState(false)
   const images = product.images || []
   const primary = getAbsoluteImageUrl(product.primary_image || images[0]?.image || null)
   const secondaryRaw = images.find((i) => getAbsoluteImageUrl(i.image) !== primary)?.image
@@ -49,12 +50,14 @@ export function ProductCard({
   const badge = product.badge ? getBadgeInfo(product.badge) : product.is_featured ? getBadgeInfo("featured") : null
 
   return (
-    <motion.div
-      initial={reduce ? false : { opacity: 0, y: 60 }}
+    <m.div
+      initial={reduce ? false : { opacity: 0, y: 36 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-      transition={{ duration: 1, ease: EASE, delay: (index % 4) * 0.1 }}
+      transition={{ duration: 0.7, ease: EASE, delay: (index % 4) * 0.08 }}
       className="group relative"
+      onMouseEnter={secondary && !showSecondary ? () => setShowSecondary(true) : undefined}
+      onFocus={secondary && !showSecondary ? () => setShowSecondary(true) : undefined}
     >
       <Link href={`/product/${product.slug || product.id}`} className="block focus-visible:outline-none">
         <div className="relative aspect-[3/4] overflow-hidden rounded-[1.25rem] bg-muted sm:rounded-[1.75rem]">
@@ -65,10 +68,10 @@ export function ProductCard({
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             className={cn(
               "object-cover transition-all duration-[1.2s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.08]",
-              secondary && "group-hover:opacity-0",
+              secondary && showSecondary && "group-hover:opacity-0",
             )}
           />
-          {secondary && (
+          {secondary && showSecondary && (
             <Image
               src={secondary}
               alt=""
@@ -154,6 +157,6 @@ export function ProductCard({
       >
         <Heart className={cn("h-4 w-4", saved && "fill-current")} />
       </button>
-    </motion.div>
+    </m.div>
   )
 }

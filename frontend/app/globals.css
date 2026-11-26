@@ -189,8 +189,7 @@
   }
 
   .hover-lift {
-    transition: transform 0.5s cubic-bezier(0.25, 1, 0.3, 1), box-shadow 0.5s cubic-bezier(0.25, 1, 0.3, 1);
-    will-change: transform;
+    transition: transform 0.4s cubic-bezier(0.25, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.25, 1, 0.3, 1);
   }
   .hover-lift:hover {
     transform: translateY(-3px);
@@ -201,8 +200,7 @@
     isolation: isolate;
   }
   .hover-scale-img img {
-    transition: transform 0.8s cubic-bezier(0.25, 1, 0.3, 1);
-    will-change: transform;
+    transition: transform 0.7s cubic-bezier(0.25, 1, 0.3, 1);
   }
   .hover-scale-img:hover img {
     transform: scale(1.035);
@@ -266,12 +264,6 @@
   }
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
-/* Lenis smooth scrolling */
-
 ::selection { background: oklch(0.5 0.185 25); color: oklch(0.99 0.005 85); }
 
 /* ===== Signature motion & texture layer ===== */
@@ -279,32 +271,68 @@ html {
 @keyframes marquee-reverse { from { transform: translateX(-50%); } to { transform: translateX(0); } }
 @keyframes spin-slow { to { transform: rotate(360deg); } }
 @keyframes float-y { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
-@keyframes shine { from { background-position: 200% center; } to { background-position: -200% center; } }
-@keyframes aurora {
-  0%,100% { transform: translate(0,0) scale(1); }
-  33% { transform: translate(8%,-6%) scale(1.15); }
-  66% { transform: translate(-6%,8%) scale(0.95); }
+@keyframes page-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+.page-enter {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: page-enter .5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
 }
 
-@keyframes page-enter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-.page-enter { animation: page-enter .7s cubic-bezier(0.16, 1, 0.3, 1) both; }
-
-.marquee-track { display: flex; width: max-content; will-change: transform; animation: marquee var(--marquee-duration, 40s) linear infinite; }
+.marquee-track {
+  display: flex;
+  width: max-content;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: marquee var(--marquee-duration, 40s) linear infinite;
+  }
+}
 .marquee-track.reverse { animation-name: marquee-reverse; }
 .marquee:hover .marquee-track { animation-play-state: paused; }
-.animate-spin-slow { animation: spin-slow 18s linear infinite; }
-.animate-float { animation: float-y 6s ease-in-out infinite; }
+
+.animate-spin-slow {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: spin-slow 18s linear infinite;
+  }
+}
+.animate-float {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: float-y 6s ease-in-out infinite;
+  }
+}
+
+/* Static ambient radial glow (avoids re-blurring large moving layers on every frame) */
 .animate-aurora {
   background: radial-gradient(closest-side, currentColor 20%, transparent 100%);
-  animation: aurora 18s ease-in-out infinite;
-  will-change: transform;
+}
+
+/* Native CSS scroll-driven progress bar (compositor-only, zero JS scroll listeners) */
+.scroll-progress-bar {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes scroll-progress-grow {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    .scroll-progress-bar {
+      display: block;
+      transform: scaleX(0);
+      animation: scroll-progress-grow auto linear;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+/* Defer layout & paint for below-the-fold sections */
+.below-fold-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
 }
 
 .text-shine {
-  background: linear-gradient(110deg, var(--primary) 35%, var(--gold) 50%, var(--primary) 65%);
-  background-size: 200% auto;
+  background: linear-gradient(110deg, var(--primary) 20%, var(--gold) 50%, var(--primary) 80%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: shine 6s linear infinite;
 }
 
 /* Gamosa-inspired woven border (red motif bands on ivory) */
@@ -319,23 +347,21 @@ html {
   opacity: .85;
 }
 
-/* Subtle film grain for depth */
-.grain::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .05;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+/* Lightweight ambient edge vignette (replaces expensive SVG feTurbulence filter overlay) */
+.grain {
+  position: relative;
 }
 
 .premium-shadow-hover { box-shadow: 0 24px 48px -16px oklch(0.3 0.08 30 / 0.22); }
 
-/* Accessibility: Reduced Motion Support */
+/* Accessibility: Reduced Motion Support (handled case-by-case without 0.01ms flash) */
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  *, ::before, ::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  .skeleton-shimmer,
+  .animate-fade-in,
+  .animate-fade-up,
+  .animate-scale-in,
+  .animate-heart-pop,
+  .animate-badge-bounce {
+    animation: none;
   }
 }

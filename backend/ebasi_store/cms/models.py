@@ -274,3 +274,31 @@ class MediaAsset(models.Model):
 
     def __str__(self):
         return f"{self.title} ({self.get_purpose_display()})"
+
+
+from django.db.models.signals import post_save, post_delete
+from django.dispatch import receiver
+from django.core.cache import cache
+
+CMS_CACHE_VERSION_KEY = 'cms_public_cache_version'
+
+
+def get_cms_cache_version():
+    version = cache.get(CMS_CACHE_VERSION_KEY)
+    if version is None:
+        version = 1
+        cache.set(CMS_CACHE_VERSION_KEY, version, timeout=None)
+    return version
+
+
+@receiver([post_save, post_delete], sender=StoreProfile)
+@receiver([post_save, post_delete], sender=SocialLink)
+@receiver([post_save, post_delete], sender=HeroSection)
+@receiver([post_save, post_delete], sender=PageContent)
+def invalidate_cms_public_cache(sender, **kwargs):
+    if kwargs.get('raw', False):
+        return
+    try:
+        cache.incr(CMS_CACHE_VERSION_KEY)
+    except ValueError:
+        cache.set(CMS_CACHE_VERSION_KEY, 2, timeout=None)

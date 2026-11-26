@@ -1,8 +1,9 @@
 "use client"
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react"
-import { STORE_INFO, API_BASE_URL } from "@/lib/constants"
-import { adminApi, StoreProfileData, SocialLinkItem, HeroSectionData } from "@/lib/admin-api"
+import { LazyMotion, domAnimation } from "framer-motion"
+import { STORE_INFO } from "@/lib/constants"
+import { adminApi, StoreProfileData, SocialLinkItem, HeroSectionData, CmsConfigResponse } from "@/lib/admin-api"
 
 // Default initial state backed directly by real STORE_INFO constants
 const defaultStoreProfile: StoreProfileData = {
@@ -110,11 +111,25 @@ const StoreContext = createContext<StoreContextType>({
   refreshStore: async () => {},
 })
 
-export function StoreProvider({ children }: { children: ReactNode }) {
-  const [store, setStore] = useState<StoreProfileData>(defaultStoreProfile)
-  const [socialLinks, setSocialLinks] = useState<SocialLinkItem[]>(defaultSocialLinks)
-  const [hero, setHero] = useState<HeroSectionData>(defaultHeroSection)
-  const [isLoading, setIsLoading] = useState(true)
+export function StoreProvider({
+  children,
+  initialConfig,
+}: {
+  children: ReactNode
+  initialConfig?: Partial<CmsConfigResponse> | null
+}) {
+  const [store, setStore] = useState<StoreProfileData>(() =>
+    initialConfig?.store ? { ...defaultStoreProfile, ...initialConfig.store } : defaultStoreProfile
+  )
+  const [socialLinks, setSocialLinks] = useState<SocialLinkItem[]>(() =>
+    initialConfig?.social_links && initialConfig.social_links.length > 0
+      ? initialConfig.social_links
+      : defaultSocialLinks
+  )
+  const [hero, setHero] = useState<HeroSectionData>(() =>
+    initialConfig?.hero ? { ...defaultHeroSection, ...initialConfig.hero } : defaultHeroSection
+  )
+  const [isLoading, setIsLoading] = useState(!initialConfig)
 
   const fetchConfig = async () => {
     try {
@@ -136,7 +151,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
-    fetchConfig()
+    if (!initialConfig) {
+      fetchConfig()
+    }
   }, [])
 
   const getSocialUrl = (platform: 'instagram' | 'facebook' | 'youtube' | 'whatsapp'): string => {
@@ -150,18 +167,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <StoreContext.Provider
-      value={{
-        store,
-        socialLinks,
-        hero,
-        isLoading,
-        getSocialUrl,
-        refreshStore: fetchConfig,
-      }}
-    >
-      {children}
-    </StoreContext.Provider>
+    <LazyMotion features={domAnimation}>
+      <StoreContext.Provider
+        value={{
+          store,
+          socialLinks,
+          hero,
+          isLoading,
+          getSocialUrl,
+          refreshStore: fetchConfig,
+        }}
+      >
+        {children}
+      </StoreContext.Provider>
+    </LazyMotion>
   )
 }
 
